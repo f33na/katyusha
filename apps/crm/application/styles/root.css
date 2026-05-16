@@ -1,0 +1,15 @@
+@import "tailwindcss";
+
+:root {
+  --primary-color: #ffffff;
+  --sub-color: #000000;
+  --hint-color: #6e6e6e;
+  --accent-color: #ac8d74;
+}
+
+@theme inline {
+  --color-primary: var(--primary-color);
+  --color-sub: var(--sub-color);
+  --color-accent: var(--accent-color);
+  --color-hint: var(--hint-color);
+}
