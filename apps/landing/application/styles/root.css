@@ -1,0 +1,46 @@
+@import "tailwindcss";
+
+:root {
+    --primary-color: #f7f7f5;
+    --sub-color: #000000;
+    --hint-color: #6e6e6e;
+    --accent-color: #ac8d74;
+
+    --extra-large-head-size: 75px;
+    --large-head-size: 60px;
+    --medium-head-size: 35px;
+    --small-head-size: 25px;
+    --big-text-size: 24px;
+    --common-text-size: 18px;
+
+    --mb-extra-large-head-size: 24px;
+    --mb-large-head-size: 24px;
+    --mb-medium-head-size: 13px;
+    --mb-small-head-size: 13px;
+    --mb-big-text-size: 13px;
+    --mb-common-text-size: 10px;
+}
+
+@theme inline {
+    --color-primary: var(--primary-color);
+    --color-sub: var(--sub-color);
+    --color-accent: var(--accent-color);
+    --color-hint: var(--hint-color);
+
+    --font-helvetica-neue: var(--font-helvetica-neue);
+
+    --text-extra-large-head: var(--extra-large-head-size);
+    --text-large-head: var(--large-head-size);
+    --text-medium-head: var(--medium-head-size);
+    --text-small-head: var(--small-head-size);
+    --text-big: var(--big-text-size);
+    --text-common: var(--common-text-size);
+
+    --text-mb-extra-large-head: var(--mb-extra-large-head-size);
+    --text-mb-large-head: var(--mb-large-head-size);
+    --text-mb-medium-head: var(--mb-medium-head-size);
+    --text-mb-small-head: var(--mb-small-head-size);
+    --text-mb-big: var(--mb-big-text-size);
+    --text-mb-common: var(--mb-common-text-size);
+}
+
