@@ -1,6 +1,6 @@
-import "@katyusha/ui/styles";
-
 import "./root.css";
+
+import "@katyusha/ui/styles";
 
 export { helveticaNeueFont } from "./font";
 
