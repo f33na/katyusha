@@ -1,3 +1,9 @@
+@import "tailwindcss";
+
+@source "../../../../apps";
+@source "../../../../packages/ui/src";
+@source "../../../../packages/lib/src";
+
 :root {
     --primary-color: #f7f7f5;
     --sub-color: #000000;
