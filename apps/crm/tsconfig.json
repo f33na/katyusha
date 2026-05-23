@@ -9,7 +9,7 @@
     "plugins": [{ "name": "next" }],
     "paths": {
       "@/*": ["./*"],
-      "@katyusha/types": ["../../packages/types/src/index.ts"],
+      "@katyusha/model": ["../../packages/model/src/index.ts"],
       "@katyusha/ui": ["../../packages/ui/src/index.ts"]
     }
   },

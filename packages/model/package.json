@@ -1,5 +1,5 @@
 {
-  "name": "@katyusha/types",
+  "name": "@katyusha/model",
   "version": "0.0.1",
   "private": true,
   "main": "./src/index.ts",

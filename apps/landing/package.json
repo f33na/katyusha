@@ -10,12 +10,12 @@
     "type-check": "tsc --noEmit"
   },
   "dependencies": {
-    "@katyusha/types": "*",
+    "@katyusha/model": "*",
     "@number-flow/react": "^0.5.10",
     "clsx": "^2.1.1",
     "lenis": "^1.3.17",
     "motion": "^12.25.0",
-    "next": "16.1.1",
+    "next": "^16.2.6",
     "react": "19.2.3",
     "react-dom": "19.2.3",
     "tailwind-merge": "^3.4.0"
