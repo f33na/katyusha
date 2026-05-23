@@ -3,10 +3,8 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   output: "standalone",
-  transpilePackages: ["@katyusha/model"],
-  experimental: {
-    outputFileTracingRoot: path.join(__dirname, "../../"),
-  },
+  transpilePackages: ["@katyusha/lib", "@katyusha/model", "@katyusha/ui"],
+  outputFileTracingRoot: path.join(__dirname, "../../"),
 };
 
 export default nextConfig;

@@ -1,0 +1,95 @@
+@layer utilities {
+    .blend-text {
+        color: var(--primary-color);
+    }
+    @supports (mix-blend-mode: difference) {
+        .blend-text {
+            mix-blend-mode: difference;
+        }
+    }
+
+    .underlined-text {
+        border-bottom: 1.5px solid var(--sub-color);
+    }
+
+    .blend-underlined-text {
+        border-bottom: 1.5px solid var(--primary-color);
+    }
+    @supports (mix-blend-mode: difference) {
+        .blend-underlined-text {
+            mix-blend-mode: difference;
+        }
+    }
+
+    .underline-hovered-text {
+        border-bottom: 1.5px solid transparent;
+        transition: 300ms;
+    }
+    .underline-hovered-text:hover {
+        border-color: inherit;
+    }
+
+    .blend-underline-hovered-text {
+        border-bottom: 1.5px solid transparent;
+        transition: 300ms;
+    }
+    @supports (mix-blend-mode: difference) {
+        .blend-underline-hovered-text {
+            mix-blend-mode: difference;
+        }
+    }
+    .blend-underline-hovered-text:hover {
+        border-color: var(--primary-color);
+    }
+
+    .center-gor {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+    }
+    .center-ver {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+    }
+
+    .bordered {
+        border: 2px solid var(--sub-color);
+    }
+    .bordered-t {
+        border-top: 2px solid var(--sub-color);
+    }
+    .bordered-b {
+        border-bottom: 2px solid var(--sub-color);
+    }
+    .bordered-r {
+        border-right: 2px solid var(--sub-color);
+    }
+    .bordered-l {
+        border-left: 2px solid var(--sub-color);
+    }
+    .bordered-mb {
+        border: 1px solid var(--sub-color);
+    }
+    .bordered-mb-t {
+        border-top: 1px solid var(--sub-color);
+    }
+    .bordered-mb-b {
+        border-bottom: 1px solid var(--sub-color);
+    }
+    .bordered-mb-r {
+        border-right: 1px solid var(--sub-color);
+    }
+    .bordered-mb-l {
+        border-left: 1px solid var(--sub-color);
+    }
+
+    .no-scrollbar::-webkit-scrollbar {
+        display: none;
+    }
+    .no-scrollbar {
+        -ms-overflow-style: none;
+        scrollbar-width: none;
+    }
+}

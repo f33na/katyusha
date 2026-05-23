@@ -7,7 +7,7 @@ import { ButtonLink } from "./button-link";
 import { navigation } from "../config/navigation";
 import { ToButton } from "@/shared/lib/nav";
 import { cn } from "@/shared/ui";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 export const Header = () => {
     const [isOpen, setIsOpen] = useState<boolean>(false);
@@ -18,6 +18,14 @@ export const Header = () => {
     const handleClose = () => {
         setIsOpen(false);
     };
+
+    useEffect(() => {
+        const onKey = (e: KeyboardEvent) => {
+            if (e.key === "Escape" && isOpen) handleClose();
+        };
+        document.addEventListener("keydown", onKey);
+        return () => document.removeEventListener("keydown", onKey);
+    }, [isOpen]);
 
     return (
         <>
@@ -38,12 +46,16 @@ export const Header = () => {
                 </nav>
                 <button
                     onClick={handleOpen}
+                    aria-label="Открыть навигацию"
+                    aria-expanded={isOpen}
+                    aria-controls="mobile-nav"
                     className="block md:hidden hover:underline text-[15px] sm:text-small-head -tracking-[7%]"
                 >
                     меню
                 </button>
             </Wrapper>
             <m.nav
+                id="mobile-nav"
                 className="fixed z-50 left-0 top-0 w-full h-screen bg-accent mix-blend-normal px-3 flex gap-10 flex-col justify-center items-start"
                 transition={{ duration: 0.4 }}
                 initial={false}
@@ -69,4 +81,3 @@ export const Header = () => {
         </>
     );
 };
-

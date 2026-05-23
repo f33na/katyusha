@@ -1,8 +1,8 @@
 "use client";
 
 import { MouseEvent } from "react";
-import { isClient } from "../is";
-import { WithBase } from "../props";
+import { isClient } from "@katyusha/ui";
+import { WithBase } from "@katyusha/lib";
 
 type ToButtonProps = WithBase<{
     toId: string;
