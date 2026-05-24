@@ -18,14 +18,14 @@
 
 ## Документация по приложениям и пакетам
 
-| Компонент | Архитектура | Глоссарий |
-| --------- | ----------- | --------- |
-| landing   | @docs/landing/ARCHITECTURE.md | @docs/landing/GLOSSARY.md |
-| crm       | @docs/crm/ARCHITECTURE.md | @docs/crm/GLOSSARY.md |
-| backend   | @docs/backend/ARCHITECTURE.md | @docs/backend/GLOSSARY.md |
-| ui        | @docs/packages/ui/ARCHITECTURE.md | — |
-| model     | @docs/packages/model/ARCHITECTURE.md | — |
-| lib       | @docs/packages/lib/ARCHITECTURE.md | — |
+| Компонент | Архитектура                          | Глоссарий                 |
+| --------- | ------------------------------------ | ------------------------- |
+| landing   | @docs/landing/ARCHITECTURE.md        | @docs/landing/GLOSSARY.md |
+| crm       | @docs/crm/ARCHITECTURE.md            | @docs/crm/GLOSSARY.md     |
+| backend   | @docs/backend/ARCHITECTURE.md        | @docs/backend/GLOSSARY.md |
+| ui        | @docs/packages/ui/ARCHITECTURE.md    | —                         |
+| model     | @docs/packages/model/ARCHITECTURE.md | —                         |
+| lib       | @docs/packages/lib/ARCHITECTURE.md   | —                         |
 
 ## Правила
 

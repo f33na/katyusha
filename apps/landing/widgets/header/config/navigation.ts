@@ -14,6 +14,11 @@ export const navigation = {
             title: "О нас",
         },
         {
+            type: "link",
+            href: "/directions",
+            title: "Направления",
+        },
+        {
             type: "toId",
             toId: "services",
             title: "Услуги",
@@ -26,8 +31,7 @@ export const navigation = {
         {
             type: "toId",
             toId: "order",
-            title: "Заказать дизайн",
+            title: "Заказать",
         },
     ] as const),
 } as const;
-

@@ -19,3 +19,11 @@
 | **`sectionInViewAnimation`** | Объект motion-пропсов для анимации секции при появлении в viewport |
 | **blend-text** | CSS-класс, применяющий `mix-blend-mode` для текста поверх hero-видео |
 | **`DOMAIN` / `URL`** | Config-константы из `shared/config` — адрес сайта в dev/production |
+| **Direction** | Направление студии (`design` \| `development`); сущность в `entities/direction` |
+| **DirectionSlug** | Строковой идентификатор направления: `"design"` или `"development"` |
+| **Service** | Услуга с набором подуслуг (`subs`) и ссылкой на направление через `directionSlug: string` |
+| **ServiceSub** | Подуслуга: `title` + опциональная цена `cost` в долларах |
+| **`directionMap`** | Record из `features/services` — ключ: `DirectionSlug`, значение: `{ direction, services }` |
+| **`getDirectionBundle`** | Функция из `features/services` — возвращает `{ direction, services }` по slug |
+| **`DirectionCard`** | UI-компонент из `entities/direction` — карточка направления с количеством услуг и ссылкой |
+| **`ServicesList`** | UI-компонент из `features/services` — рендерит список Service[] с подуслугами и ценами |

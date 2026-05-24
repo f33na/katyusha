@@ -37,11 +37,12 @@ shared/               — Базовые утилиты, UI-kit, конфиг
 
 Каждый вид = папка с `index.ts` (Public API) и `ui/`:
 
-| Вид | Маршрут | Секции |
-|-----|---------|--------|
-| `home/` | `/` | hero, being-form, services, portfolio, order |
+| Вид | Маршрут | Секции / Компоненты |
+|-----|---------|---------------------|
+| `home/` | `/` | hero, being-form, **directions** (мини), services, portfolio, order |
 | `about/` | `/about`, `/about/uikit` | about-page, uikit-page |
 | `order/` | `/order` (private) | order-page |
+| `directions/` | `/directions`, `/directions/:slug` | `DirectionsPage`, `DirectionServicesPage` |
 
 ### `widgets/`
 
@@ -56,12 +57,15 @@ shared/               — Базовые утилиты, UI-kit, конфиг
 | Фича | Назначение |
 |------|-----------|
 | `mar/` | Скрытый маршрут управления: env-авторизация, серверные команды (poem.server.ts) |
+| `services/` | Данные направлений и услуг; DI-точка: компонует `Direction` + `Service` entities; `directionMap`, `getDirectionBundle`, `ServicesList`, `ServiceCost`, `ServicesCounter` |
 
 ### `entities/`
 
 | Сущность | Модель |
 |----------|--------|
 | `contacts/` | `BaseContacts`, `fenContacts`, `grichContacts` — данные членов команды |
+| `direction/` | `Direction`, `DirectionSlug` — сущность направления студии; `DirectionCard` — UI |
+| `entities/service/` | `Service`, `ServiceSub` — сущность услуги; `directionSlug: string` (нет прямой зависимости на direction entity) |
 
 ### `shared/`
 
@@ -80,8 +84,9 @@ shared/               — Базовые утилиты, UI-kit, конфиг
 1. **`shared/ui` = реэкспорт `@katyusha/ui`** — весь код импортирует из `@/shared/ui`, а не напрямую из пакета.
 2. **`app/` — тонкая обёртка** — файлы роутера содержат только `export default Component` и `export const metadata`, вся логика в FSD-слоях.
 3. **`views/` вместо `pages/`** — именование конфликтует с Next.js App Router.
-4. **Данные — статические** — portfolio, services, navigation хардкодятся в слоях; API-интеграция не реализована.
+4. **Данные — статические** — portfolio, navigation хардкодятся в слоях; API-интеграция не реализована.
 5. **motion/react** — используется для анимаций секций и mobile-nav; клиентские компоненты обязаны иметь `"use client"`.
+6. **DI-паттерн для услуг** — `entities/direction` и `entities/service` — чистые типы + UI без данных; `features/services` — единственная точка с данными, компонует entities через `directionMap` и `getDirectionBundle`. Entities не зависят друг от друга (Service использует `directionSlug: string`, не импортирует Direction). Feature — инжектор данных в entity-shapes для views.
 
 ## Зависимости
 
