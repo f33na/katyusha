@@ -4,7 +4,7 @@ import {
     MotionLargeHead,
     SectionContainer,
     SectionWithoutContainer,
-    textInViewAnimation,
+    textOnceStaticAnimation,
     Video,
 } from "@/shared/ui";
 
@@ -16,7 +16,7 @@ export const HeroSection = () => {
                 <MotionLargeHead
                     className="blend-text flex pb-3"
                     tag="h1"
-                    {...textInViewAnimation}
+                    {...textOnceStaticAnimation}
                 >
                     Студия веб дизайна. Based in Magnitogorsk
                 </MotionLargeHead>
