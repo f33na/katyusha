@@ -11,7 +11,7 @@ export const PageTransition = ({ children }: WithChilrden) => {
             key={pathname}
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
-            transition={{ duration: 0.7, ease: "easeOut" }}
+            transition={{ duration: 0.35, ease: "easeOut", delay: 0.15 }}
         >
             {children}
         </motion.div>
