@@ -5,13 +5,13 @@ import {
     SectionContainer,
     SectionWithoutContainer,
     textOnceStaticAnimation,
-    Video,
 } from "@/shared/ui";
+import { HeroVideo } from "@/shared/ui/hero-video";
 
 export const HeroSection = () => {
     return (
         <SectionWithoutContainer asScreen id="hero" className="relative">
-            <Video src="/video/main.mp4" className="absolute" />
+            <HeroVideo src="/video/main.mp4" className="absolute" />
             <SectionContainer className="justify-end">
                 <MotionLargeHead
                     className="blend-text flex pb-3"
