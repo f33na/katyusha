@@ -7,22 +7,13 @@ import {
     sectionInViewAnimation,
     textInViewAnimation,
     textInViewAnimationWithDelay,
-    cn,
 } from "@/shared/ui";
 import Link from "next/link";
 import * as m from "motion/react-client";
+import { DirectionCard } from "@/entities/direction";
+import { allDirections, directionMap } from "@/features/services";
 
 const once = { once: true };
-
-const capabilities = [
-    "GFX",
-    "Саунд-дизайн",
-    "Веб-дизайн",
-    "Девелопинг",
-    "2D",
-    "VFX",
-    "3D",
-];
 
 const principles = [
     {
@@ -159,21 +150,22 @@ export const AboutPage = () => {
                 <MotionLargeHead {...textInViewAnimation} viewport={once} tag="h2">
                     НАПРАВЛЕНИЯ
                 </MotionLargeHead>
-                <div className="flex flex-col">
-                    {capabilities.map((name, i) => (
-                        <MotionText
-                            key={name}
-                            {...textInViewAnimationWithDelay(i)}
-                            viewport={once}
-                            className={cn(
-                                "border-b border-sub py-3 sm:py-2.5",
-                                i === 0 && "border-t",
-                            )}
-                        >
-                            {name}
-                        </MotionText>
-                    ))}
-                </div>
+                <ul className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-5">
+                    {allDirections.map((direction) => {
+                        const { services } = directionMap[direction.slug];
+                        const subCount = services.flatMap((s) => s.subs).length;
+                        return (
+                            <li key={direction.slug}>
+                                <DirectionCard
+                                    direction={direction}
+                                    serviceCount={subCount}
+                                    href={`/directions/${direction.slug}`}
+                                    className="h-full"
+                                />
+                            </li>
+                        );
+                    })}
+                </ul>
             </MotionSection>
 
             <MotionSection

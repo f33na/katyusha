@@ -32,7 +32,7 @@ export const Header = () => {
 
     return (
         <>
-            <Wrapper>
+            <Wrapper transparent={isHome}>
                 <ButtonLink type="toId" toId={navigation.root.toId}>
                     <TextedLogo className="hover:underline text-[15px] sm:text-medium-head -tracking-[7%]" />
                 </ButtonLink>

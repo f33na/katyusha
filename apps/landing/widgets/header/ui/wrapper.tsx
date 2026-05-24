@@ -5,20 +5,22 @@ import { useEffect, useState } from "react";
 import { WithChilrden } from "@/shared/lib/props";
 import { isClient } from "@/shared/lib/is";
 
-export const Wrapper = ({ children }: WithChilrden) => {
-    const [isPaged, setIsPaged] = useState<boolean>(() => {
-        if (isClient()) {
-            return window.scrollY + 80 > window.innerHeight;
-        }
-        return false;
-    });
+type WrapperProps = WithChilrden & { transparent?: boolean };
+
+export const Wrapper = ({ children, transparent = false }: WrapperProps) => {
+    const [isPaged, setIsPaged] = useState<boolean>(true);
 
     const onScroll = () => setIsPaged(window.scrollY + 80 > window.innerHeight);
 
     useEffect(() => {
+        if (!transparent) {
+            setIsPaged(true);
+            return;
+        }
+        setIsPaged(window.scrollY + 80 > window.innerHeight);
         window.addEventListener("scroll", onScroll);
         return () => window.removeEventListener("scroll", onScroll);
-    }, []);
+    }, [transparent]);
 
     return (
         <header

@@ -24,11 +24,11 @@ export const DirectionCard = ({
             )}
         >
             <div className="flex items-start justify-between">
-                <MediumHead tag="h3">{direction.title}</MediumHead>
-                <Text className="text-hint tabular-nums">{serviceCount} услуг</Text>
+                <MediumHead tag="h3" className="group-hover:text-white transition-colors duration-300">{direction.title}</MediumHead>
+                <Text className="text-hint group-hover:text-white tabular-nums transition-colors duration-300">{serviceCount} услуг</Text>
             </div>
-            <Text className="text-hint max-w-xs">{direction.description}</Text>
-            <Text className="mt-auto group-hover:underline">
+            <Text className="text-hint group-hover:text-white max-w-xs transition-colors duration-300">{direction.description}</Text>
+            <Text className="mt-auto group-hover:underline group-hover:text-white transition-colors duration-300">
                 Подробнее →
             </Text>
         </Link>

@@ -11,25 +11,25 @@ type ServicesListProps = {
 export const ServicesList = ({ services, className }: ServicesListProps) => {
     return (
         <ul className={cn("border-sub border-y sm:border-y-2 flex flex-col", className)}>
-            {services.map(({ subs, title, id }) => (
+            {services.map(({ subs, title, directionSlug, id }, serviceIndex) => (
                 <li
-                    key={id}
+                    key={`${directionSlug}-${id}`}
                     className={cn(
                         "flex py-2 sm:py-4",
-                        id !== 0 && "border-sub border-t sm:border-t-2"
+                        serviceIndex !== 0 && "border-sub border-t sm:border-t-2"
                     )}
                 >
                     <MediumHead className="basis-2/5 sm:basis-1/2">{title}</MediumHead>
                     <ul className="flex flex-col basis-3/5 sm:basis-1/2">
-                        {subs.map(({ id, title, cost }) => (
+                        {subs.map(({ id, title, cost }, subIndex) => (
                             <m.li
                                 key={id}
                                 className={cn(
                                     "py-2 sm:py-4",
-                                    id !== 0
+                                    subIndex !== 0
                                         ? "border-sub border-t sm:border-t-2"
                                         : "pt-0 sm:pt-0",
-                                    subs.length === id + 1 && "pb-0 sm:pb-0"
+                                    subs.length === subIndex + 1 && "pb-0 sm:pb-0"
                                 )}
                             >
                                 <m.div className="flex items-center justify-between">
