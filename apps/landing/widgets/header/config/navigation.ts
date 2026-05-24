@@ -9,8 +9,8 @@ export const navigation = {
     },
     navs: withId([
         {
-            type: "toId",
-            toId: "about",
+            type: "link",
+            href: "/about",
             title: "О нас",
         },
         {

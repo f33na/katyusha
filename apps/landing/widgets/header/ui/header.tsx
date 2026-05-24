@@ -8,9 +8,12 @@ import { navigation } from "../config/navigation";
 import { ToButton } from "@/shared/lib/nav";
 import { cn } from "@/shared/ui";
 import { useEffect, useState } from "react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
 
 export const Header = () => {
     const [isOpen, setIsOpen] = useState<boolean>(false);
+    const isHome = usePathname() === "/";
 
     const handleOpen = () => {
         setIsOpen(true);
@@ -61,22 +64,49 @@ export const Header = () => {
                 initial={false}
                 animate={{ x: !isOpen ? "100vw" : 0, opacity: Number(isOpen) }}
             >
-                {navigation.navs.map(({ id, title, toId }) => (
-                    <ToButton
-                        key={id}
-                        onClick={handleClose}
-                        toId={toId}
-                        className={cn(
-                            "text-[45px] text-start",
-                            id === 0 && "pt-10",
-                            id + 1 === navigation.navs.length
-                                ? "text-sub"
-                                : "text-primary",
-                        )}
-                    >
-                        {title.toUpperCase()}
-                    </ToButton>
-                ))}
+                {navigation.navs.map((nav) => {
+                    const baseClass = cn(
+                        "text-[45px] text-start font-normal leading-tight -tracking-[5%]",
+                        nav.id === 0 && "pt-10",
+                        nav.id + 1 === navigation.navs.length
+                            ? "text-sub"
+                            : "text-primary",
+                    );
+                    if (nav.type === "link") {
+                        return (
+                            <Link
+                                key={nav.id}
+                                href={nav.href}
+                                onClick={handleClose}
+                                className={baseClass}
+                            >
+                                {nav.title.toUpperCase()}
+                            </Link>
+                        );
+                    }
+                    if (!isHome) {
+                        return (
+                            <Link
+                                key={nav.id}
+                                href={`/#${nav.toId}`}
+                                onClick={handleClose}
+                                className={baseClass}
+                            >
+                                {nav.title.toUpperCase()}
+                            </Link>
+                        );
+                    }
+                    return (
+                        <ToButton
+                            key={nav.id}
+                            onClick={handleClose}
+                            toId={nav.toId}
+                            className={baseClass}
+                        >
+                            {nav.title.toUpperCase()}
+                        </ToButton>
+                    );
+                })}
             </m.nav>
         </>
     );
