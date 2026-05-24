@@ -6,6 +6,7 @@ import { helveticaNeueFont } from "../styles";
 export const RootLayout = ({ children }: WithChilrden) => {
     return (
         <>
+            {/* no-scrollbar скрывает нативный скроллбар — скролл ведёт Lenis */}
             <html lang="ru" className="no-scrollbar">
                 <ReactLenis root />
                 <body className={cn(helveticaNeueFont, "antialiased")}>

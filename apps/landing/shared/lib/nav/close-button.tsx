@@ -10,6 +10,7 @@ const CloseButtonClient = ({
     style,
     children,
 }: WithBase<{ alt?: ReactNode }>) => {
+    // window.opener — страница открыта через window.open(); кнопка видна только в этом случае
     return typeof window !== "undefined" && window.opener ? (
         <button
             className={className}

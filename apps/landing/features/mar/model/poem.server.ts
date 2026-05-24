@@ -1,5 +1,6 @@
 "use server";
 
+// Server Actions: возвращают тексты стихотворений для отображения в /mar
 export const neUmirayu = async () => {
     const text = `Ты была бы священным ангелом,
 Сгонявшим плохие мои мысли;

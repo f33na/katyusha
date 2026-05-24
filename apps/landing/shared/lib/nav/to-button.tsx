@@ -20,6 +20,7 @@ export const ToButton = ({
         if (isClient()) {
             const element = document.getElementById(toId);
             if (element) {
+                // 80px — высота фиксированного хедера
                 const y = element.offsetTop - 80;
                 window.scrollTo({ top: y, behavior: "smooth" });
             }
