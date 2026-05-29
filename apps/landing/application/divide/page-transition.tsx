@@ -20,6 +20,7 @@ export const PageTransition = ({ children }: WithChilrden) => {
             if (!("startViewTransition" in document)) return;
 
             e.preventDefault();
+
             (document as Document & { startViewTransition: (cb: () => void) => void })
                 .startViewTransition(() => {
                     startTransition(() => {

@@ -19,6 +19,12 @@
 }
 
 ::view-transition-new(root) {
-    animation: 0.7s ease-out both fade-in;
+    animation: 0.4s ease-out 0.4s both fade-in;
+}
+
+/* Хедер статичен — выводим из root-перехода своим именем и глушим анимацию */
+::view-transition-old(site-header),
+::view-transition-new(site-header) {
+    animation: none;
 }
 
