@@ -9,6 +9,7 @@
     "plugins": [{ "name": "next" }],
     "paths": {
       "@/*": ["./*"],
+      "@katyusha/form": ["../../packages/form/src/index.ts"],
       "@katyusha/lib": ["../../packages/lib/src/index.ts"],
       "@katyusha/model": ["../../packages/model/src/index.ts"],
       "@katyusha/ui": ["../../packages/ui/src/index.ts"]
