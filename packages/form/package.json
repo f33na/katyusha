@@ -1,0 +1,28 @@
+{
+  "name": "@katyusha/form",
+  "version": "0.0.1",
+  "private": true,
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "type-check": "tsc --noEmit"
+  },
+  "peerDependencies": {
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "devDependencies": {
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "typescript": "^5.8.3"
+  },
+  "dependencies": {
+    "@hookform/resolvers": "^3.10.0",
+    "@katyusha/ui": "*",
+    "react-hook-form": "^7.56.4",
+    "zod": "^3.25.28"
+  }
+}
