@@ -18,7 +18,7 @@ export const HeroSection = () => {
                     tag="h1"
                     {...textOnceStaticAnimation}
                 >
-                    Студия веб дизайна. Based in Magnitogorsk
+                    Студия веб-дизайна. Based in Magnitogorsk
                 </MotionLargeHead>
             </SectionContainer>
         </SectionWithoutContainer>

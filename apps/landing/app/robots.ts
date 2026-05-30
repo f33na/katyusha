@@ -5,7 +5,7 @@ export default function robots(): MetadataRoute.Robots {
         rules: {
             userAgent: "*",
             allow: "/",
-            disallow: ["/order", "/mar/", "/about/uikit"],
+            disallow: ["/mar/", "/about/uikit"],
         },
         sitemap: "https://katyusha.com/sitemap.xml",
     };

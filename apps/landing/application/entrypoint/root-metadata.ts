@@ -68,10 +68,10 @@ export const rootMetadata: Metadata = {
 
     // Geo-теги: основана в Магнитогорске, работает по всей России и worldwide
     other: {
-        "geo.region": "RU",
-        "geo.placename": "Россия",
-        "geo.position": "55.75;37.62",
-        ICBM: "55.75, 37.62",
+        "geo.region": "RU-CHE",
+        "geo.placename": "Магнитогорск",
+        "geo.position": "53.42;59.00",
+        ICBM: "53.42, 59.00",
     },
 };
 

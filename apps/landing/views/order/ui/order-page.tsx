@@ -1,20 +1,22 @@
 import { Page } from "@/widgets/page";
 import { MotionBigText, Section, textOnceStaticAnimtaion } from "@/shared/ui";
-import { CloseButton } from "@/shared/lib/nav";
 import { OrderFormWrapper } from "@/features/form/order-form-wrapper";
+import Link from "next/link";
 
 export const OrderPage = () => {
     return (
         <Page className="relative">
             <header className="w-full center-gor h-12 fixed top-0 left-0 z-10">
-                <CloseButton>
+                {/* Серверная ссылка-выход: работает при заходе в том же табе и из поиска,
+                    попадает в SSR-HTML (в отличие от попап-only CloseButton) */}
+                <Link href="/" aria-label="На главную">
                     <MotionBigText
-                        className="text-primary"
+                        className="text-primary hover:underline"
                         {...textOnceStaticAnimtaion}
                     >
                         закрыть
                     </MotionBigText>
-                </CloseButton>
+                </Link>
             </header>
             <Section
                 asScreen
