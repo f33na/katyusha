@@ -1,4 +1,5 @@
 import { DOMAIN } from "@/shared/config";
+import { auth } from "./auth";
 import { chuvstva, davay, luchik, neUmirayu, on } from "./poem.server";
 
 type Mar = {
@@ -65,5 +66,37 @@ export const getTodayPoem = () => {
 
     const index = dayOfYear % poems.length;
     return poems[index];
+};
+
+export type SolveResult =
+    | { ok: false }
+    | { ok: true; solved: true; poem: string }
+    | { ok: true; solved: false; result: string };
+
+// Серверный прогон программы опкодов — единая точка для роута-страницы.
+// auth неверен → { ok: false }; слово собрано → стих дня; иначе текущий результат.
+export const solveMar = async (
+    user: string,
+    password: string,
+    commands: string[]
+): Promise<SolveResult> => {
+    if (!auth(user, password)) return { ok: false };
+
+    const ops = commands
+        .map(Number)
+        .filter(Number.isInteger)
+        .filter(value => value >= 0)
+        .map(BigInt);
+
+    const mar = createMar();
+    mar.run(ops);
+    const result = mar.parseRegistersToString();
+
+    if (result === process.env.MAR_MATCH) {
+        const poem = await getTodayPoem()();
+        return { ok: true, solved: true, poem };
+    }
+
+    return { ok: true, solved: false, result };
 };
 

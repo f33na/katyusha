@@ -1,3 +1,4 @@
 export * from "./model";
-export * from "./api/route";
+export * from "./model/auth";
+export * from "./model/auth.actions";
 export * from "./model/poem.server";

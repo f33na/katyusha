@@ -1,19 +1,37 @@
 "use client";
 
-import { motion } from "motion/react";
-import { usePathname } from "next/navigation";
+import { useRouter } from "next/navigation";
+import { startTransition, useEffect } from "react";
 import { WithChilrden } from "@/shared/lib/props";
 
 export const PageTransition = ({ children }: WithChilrden) => {
-    const pathname = usePathname();
-    return (
-        <motion.div
-            key={pathname}
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ duration: 0.35, ease: "easeOut", delay: 0.15 }}
-        >
-            {children}
-        </motion.div>
-    );
+    const router = useRouter();
+
+    useEffect(() => {
+        const handleClick = (e: MouseEvent) => {
+            const link = (e.target as Element).closest("a[href]");
+            if (!link) return;
+
+            const href = link.getAttribute("href");
+            if (!href) return;
+            if (/^(https?:|\/\/|mailto:|tel:)/.test(href)) return;
+            if (link.getAttribute("target") === "_blank") return;
+
+            if (!("startViewTransition" in document)) return;
+
+            e.preventDefault();
+
+            (document as Document & { startViewTransition: (cb: () => void) => void })
+                .startViewTransition(() => {
+                    startTransition(() => {
+                        router.push(href);
+                    });
+                });
+        };
+
+        document.addEventListener("click", handleClick);
+        return () => document.removeEventListener("click", handleClick);
+    }, [router]);
+
+    return <>{children}</>;
 };

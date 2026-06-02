@@ -4,6 +4,7 @@
 - @docs/FSD.md
 - @docs/landing/ARCHITECTURE.md
 - @docs/landing/GLOSSARY.md
+- @docs/landing/DESIGN.md
 
 ## Слои (FSD-адаптация)
 

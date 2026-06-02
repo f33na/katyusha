@@ -29,8 +29,8 @@ export const navigation = {
             title: "Портфолио",
         },
         {
-            type: "toId",
-            toId: "order",
+            type: "link",
+            href: "/order",
             title: "Заказать",
         },
     ] as const),
