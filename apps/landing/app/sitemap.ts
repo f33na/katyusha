@@ -1,8 +1,16 @@
 import { MetadataRoute } from "next";
+import { allWorks } from "@/features/portfolio";
 
 const BASE = "https://katyusha.com";
 
 export default function sitemap(): MetadataRoute.Sitemap {
+    const workRoutes: MetadataRoute.Sitemap = allWorks.map((work) => ({
+        url: `${BASE}/portfolio/${work.slug}`,
+        lastModified: new Date(),
+        changeFrequency: "monthly",
+        priority: work.hasShowcase ? 0.8 : 0.6,
+    }));
+
     return [
         {
             url: BASE,
@@ -34,6 +42,13 @@ export default function sitemap(): MetadataRoute.Sitemap {
             changeFrequency: "monthly",
             priority: 0.8,
         },
+        {
+            url: `${BASE}/portfolio`,
+            lastModified: new Date(),
+            changeFrequency: "monthly",
+            priority: 0.9,
+        },
+        ...workRoutes,
         {
             url: `${BASE}/order`,
             lastModified: new Date(),

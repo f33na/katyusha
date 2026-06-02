@@ -1,212 +1,88 @@
-import { withId, WithId, WithTitle } from "@/shared/lib/arr";
+import Link from "next/link";
+import * as m from "motion/react-client";
 import {
-    cn,
     MotionExtraLargeHead,
-    MotionSection,
-    sectionInViewAnimation,
+    SectionContainer,
     SmallHead,
     Text,
+    sectionInViewAnimation,
     textInViewAnimation,
 } from "@/shared/ui";
-import { PortfolioWork } from "./portfolio-work";
-import * as m from "motion/react-client";
+import { getWorkBySlug, portfolioGroups } from "@/features/portfolio";
+import { WorkGallery } from "@/entities/work";
+import { FeaturedWork } from "./featured-work";
+import { GalleryHint } from "./gallery-hint";
 
-export type PortfolioGroup = WithTitle<
-    WithId<
-        {
-            year: string;
-            description: string;
-            works: WithTitle<
-                WithId<
-                    {
-                        year: string;
-                        description: string;
-                        href: string;
-                        image?: string;
-                    }[]
-                >
-            >;
-        }[]
-    >
->[number];
-
-const portfolioGroups = withId<Omit<PortfolioGroup, "id">>([
-    {
-        description: "эдитинг и клипмейкинг",
-        title: "ВИДЕО",
-        works: withId<Omit<PortfolioGroup["works"][number], "id">>([
-            {
-                description: "эдит",
-                href: "https://www.instagram.com/p/C7RL53IoTV6/?utm_source=ig_web_copy_link&igsh=MzRlODBiNWFlZA==",
-                title: "“who want smoke??“ - Nardo Wick (quick)",
-                year: "2024",
-                image: "/images/who-want-smoke.webp",
-            },
-            {
-                description: "эдит",
-                href: "https://www.youtube.com/watch?v=wX3aPiVCr7s",
-                title: "ALIVE – Playboi Carti & YoungBoy Never Broke Again",
-                year: "2025",
-                image: "/images/alive.webp",
-            },
-            {
-                description: "эдит",
-                href: "https://www.instagram.com/p/DKhgb03NVOH/?utm_source=ig_web_copy_link&igsh=MzRlODBiNWFlZA==",
-                title: "MUNYUN (filler edit)",
-                year: "2025",
-                image: "/images/munyun.webp",
-            },
-            {
-                description: "эдит",
-                href: "https://www.youtube.com/watch?v=Td3DDxp7glE",
-                title: "La collectionneuse.",
-                year: "2024",
-                image: "/images/la-collectionneuse.webp",
-            },
-            {
-                description: "эдит",
-                href: "https://www.youtube.com/watch?v=JHFfbRp45UI",
-                title: "PAIDNFULL",
-                year: "2025",
-                image: "/images/paindfull.webp",
-            },
-            {
-                description: "эдит",
-                href: "https://www.youtube.com/watch?v=PoEu8NvToYM",
-                title: "kick out",
-                year: "2025",
-                image: "/images/kick-out.webp",
-            },
-            {
-                description: "эдит",
-                href: "https://www.youtube.com/watch?v=j9lNCOU4n7g",
-                title: "SAW X",
-                year: "2025",
-                image: "/images/saw-x.webp",
-            },
-            {
-                description: "эдит",
-                href: "https://www.instagram.com/p/DHGZ4ibt_Pr/?img_index=1",
-                title: "glokiana 4k",
-                year: "2025",
-                image: "/images/glokiana.webp",
-            },
-        ]),
-        year: "2023-2025",
-    },
-    {
-        description: "постеры и обложки",
-        title: "2Д",
-        works: withId<Omit<PortfolioGroup["works"][number], "id">>([
-            {
-                description: "обложка",
-                href: "https://ru.pinterest.com/pin/909093874779008253/",
-                title: `"Overseas" gfx`,
-                year: "2025",
-                image: "/images/overseas.webp",
-            },
-            {
-                description: "постер",
-                href: "https://ru.pinterest.com/pin/909093874775853855/",
-                title: "“yolotaro”",
-                year: "2024",
-                image: "/images/yolotaro.webp",
-            },
-            {
-                description: "постер",
-                href: "https://ru.pinterest.com/pin/909093874777145942/",
-                title: "a font pack by GRICH14 “DAXURA“",
-                year: "2024",
-                image: "/images/font-daxura.webp",
-            },
-            {
-                description: "обложка",
-                href: "https://ru.pinterest.com/pin/909093874787899884/",
-                title: "archetype cover design",
-                year: "2025",
-                image: "/images/archetype-design.webp",
-            },
-        ]),
-        year: "2024-2025",
-    },
-    {
-        description: "ждем обновления проектов",
-        title: "ВЕБ ДИЗАЙН",
-        works: withId<Omit<PortfolioGroup["works"][number], "id">>([
-            {
-                description: "???",
-                href: "",
-                title: "???",
-                year: "???",
-            },
-            {
-                description: "???",
-                href: "",
-                title: "???",
-                year: "???",
-            },
-            {
-                description: "???",
-                href: "",
-                title: "???",
-                year: "???",
-            },
-            {
-                description: "???",
-                href: "",
-                title: "???",
-                year: "???",
-            },
-        ]),
-        year: "2025",
-    },
-]);
+/** Работа-витрина для большого баннера (хардкод: сайт студии). */
+const FEATURED_SLUG = "katyusha-site";
 
 export const PortfolioSection = () => {
+    const featured = getWorkBySlug(FEATURED_SLUG);
+
+    // Из каруселей убираем главную работу и пустые после этого группы.
+    const groups = portfolioGroups
+        .map((group) => ({
+            ...group,
+            works: group.works.filter((w) => w.slug !== FEATURED_SLUG),
+        }))
+        .filter((group) => group.works.length > 0);
+
     return (
-        <MotionSection
-            containerClassName="gap-7.5 sm:gap-20"
+        <m.section
             id="portfolio"
+            className="flex flex-col w-full gap-7.5 sm:gap-15"
             {...sectionInViewAnimation}
         >
-            <MotionExtraLargeHead {...textInViewAnimation} tag="h2">
-                PORTFOLIO
-            </MotionExtraLargeHead>
-            <ul className="border-sub border-y sm:border-y-2 py-2.5 sm:py-5 flex flex-col gap-10">
-                {portfolioGroups.map(
-                    ({ description, id, title, works, year }) => (
-                        <m.li
-                            key={id}
-                            className={cn(
-                                "flex flex-col gap-2.5 sm:gap-5",
-                                id !== 0 &&
-                                    "border-sub border-t sm:border-t-2 pt-2.5 sm:pt-5"
-                            )}
-                            {...sectionInViewAnimation}
-                        >
-                            <header className="flex">
-                                <div className="flex-2 gap-4 sm:gap-4 flex items-end justify-between">
-                                    <SmallHead className="shrink-0">
-                                        {title}
-                                    </SmallHead>
-                                    <Text className="shrink-0">
-                                        {description}
-                                    </Text>
-                                </div>
-                                <SmallHead className="flex-3 text-end" tag="p">
-                                    {year}
+            <SectionContainer>
+                <div className="flex items-end justify-between gap-4">
+                    <MotionExtraLargeHead {...textInViewAnimation} tag="h2">
+                        PORTFOLIO
+                    </MotionExtraLargeHead>
+                    <Link
+                        href="/portfolio"
+                        className="text-hint hover:underline shrink-0 text-mb-common sm:text-common pb-1 sm:pb-3"
+                    >
+                        смотреть всё →
+                    </Link>
+                </div>
+            </SectionContainer>
+
+            {/* Главная работа: баннер во всю ширину */}
+            {featured && <FeaturedWork work={featured} />}
+
+            {/* Карусели по направлениям */}
+            <SectionContainer className="gap-12.5 sm:gap-24">
+                <GalleryHint />
+
+                {groups.map(({ category, works }) => (
+                    <m.div
+                        key={category.slug}
+                        className="flex flex-col gap-4 sm:gap-7.5"
+                        {...sectionInViewAnimation}
+                    >
+                        <header className="flex items-end gap-4">
+                            <div className="flex-2 gap-4 flex items-end justify-between">
+                                <SmallHead className="shrink-0">
+                                    {category.title}
                                 </SmallHead>
-                            </header>
-                            <ul className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-1 gap-y-2.5 sm:gap-y-5">
-                                {works.map(({ id, ...rest }) => (
-                                    <PortfolioWork key={id} {...rest} />
-                                ))}
-                            </ul>
-                        </m.li>
-                    )
-                )}
-            </ul>
-        </MotionSection>
+                                <Text className="shrink-0 text-hint">
+                                    {category.label}
+                                </Text>
+                            </div>
+                            <SmallHead
+                                className="flex-3 text-end tabular-nums"
+                                tag="p"
+                            >
+                                {category.years}
+                            </SmallHead>
+                        </header>
+                        <WorkGallery
+                            works={works}
+                            categoryTitle={category.title}
+                        />
+                    </m.div>
+                ))}
+            </SectionContainer>
+        </m.section>
     );
 };
-

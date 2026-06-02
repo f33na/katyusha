@@ -1,0 +1,222 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import Image from "next/image";
+import Link from "next/link";
+import {
+    AnimatePresence,
+    motion,
+    type PanInfo,
+    useReducedMotion,
+} from "motion/react";
+import { LargeHead, Text } from "@/shared/ui";
+import type { Work } from "../../model/types";
+import { externalSource } from "../../lib/external-source";
+
+type WorkOverlayProps = {
+    /** Выбранная работа или null, когда меню закрыто. */
+    work: Work | null;
+    /** Подпись категории для шапки меню. */
+    categoryTitle?: string;
+    onClose: () => void;
+};
+
+/** На десктопе — диалог по центру, на мобиле — выезжающий снизу drawer. */
+const useIsDesktop = () => {
+    const [isDesktop, setIsDesktop] = useState(
+        () =>
+            typeof window !== "undefined" &&
+            window.matchMedia("(min-width: 640px)").matches
+    );
+    useEffect(() => {
+        const mq = window.matchMedia("(min-width: 640px)");
+        const onChange = () => setIsDesktop(mq.matches);
+        mq.addEventListener("change", onChange);
+        return () => mq.removeEventListener("change", onChange);
+    }, []);
+    return isDesktop;
+};
+
+/**
+ * Меню выбранной работы. Поведение и ощущение взяты из shadcn:
+ * Dialog (radix) на широких экранах и Drawer (vaul) на узких,
+ * собранные на motion: затемнение фона, плавный вход, свайп-закрытие.
+ */
+export const WorkOverlay = ({
+    work,
+    categoryTitle,
+    onClose,
+}: WorkOverlayProps) => {
+    const reduce = useReducedMotion();
+    const isDesktop = useIsDesktop();
+
+    // Esc закрывает меню, фон под меню не скроллится.
+    useEffect(() => {
+        if (!work) return;
+        const onKey = (e: KeyboardEvent) => {
+            if (e.key === "Escape") onClose();
+        };
+        document.addEventListener("keydown", onKey);
+        const prevOverflow = document.body.style.overflow;
+        document.body.style.overflow = "hidden";
+        return () => {
+            document.removeEventListener("keydown", onKey);
+            document.body.style.overflow = prevOverflow;
+        };
+    }, [work, onClose]);
+
+    const source = externalSource(work?.externalHref);
+
+    const onDragEnd = (_: unknown, info: PanInfo) => {
+        if (info.offset.y > 120 || info.velocity.y > 500) onClose();
+    };
+
+    // Варианты входа: на десктопе — лёгкий зум, на мобиле — выезд снизу.
+    const panelInitial = reduce
+        ? { opacity: 0 }
+        : isDesktop
+          ? { opacity: 0, scale: 0.96, y: 12 }
+          : { y: "100%" };
+    const panelAnimate = reduce
+        ? { opacity: 1 }
+        : isDesktop
+          ? { opacity: 1, scale: 1, y: 0 }
+          : { y: 0 };
+    const panelExit = reduce
+        ? { opacity: 0 }
+        : isDesktop
+          ? { opacity: 0, scale: 0.97, y: 12 }
+          : { y: "100%" };
+    const panelTransition = reduce
+        ? { duration: 0.15 }
+        : isDesktop
+          ? { duration: 0.4, ease: [0.16, 1, 0.3, 1] as const }
+          : {
+                type: "spring" as const,
+                stiffness: 300,
+                damping: 34,
+                mass: 0.9,
+            };
+
+    return (
+        <AnimatePresence>
+            {work && (
+                <motion.div
+                    className="fixed inset-0 z-50 flex items-end sm:items-center justify-center sm:p-6"
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    exit={{ opacity: 0 }}
+                    transition={{ duration: reduce ? 0.15 : 0.25 }}
+                    onClick={onClose}
+                    role="dialog"
+                    aria-modal="true"
+                    aria-label={`Работа: ${work.title}`}
+                >
+                    {/* Затемнение */}
+                    <div className="absolute inset-0 bg-sub/75 backdrop-blur-[2px]" />
+
+                    {/* Карточка-меню (Dialog / Drawer) */}
+                    <motion.article
+                        className="relative w-full sm:max-w-4xl bg-primary border-sub border-t-2 sm:border-2 grid grid-cols-1 sm:grid-cols-2 sm:items-stretch max-h-[92svh] sm:max-h-[85vh] overflow-y-auto overscroll-contain"
+                        initial={panelInitial}
+                        animate={panelAnimate}
+                        exit={panelExit}
+                        transition={panelTransition}
+                        drag={isDesktop || reduce ? false : "y"}
+                        dragConstraints={{ top: 0, bottom: 0 }}
+                        dragElastic={{ top: 0, bottom: 0.5 }}
+                        onDragEnd={onDragEnd}
+                        onClick={(e) => e.stopPropagation()}
+                    >
+                        {/* Ручка drawer (только на мобиле) */}
+                        <div className="sm:hidden absolute top-2 inset-x-0 z-10 flex justify-center">
+                            <span className="h-1 w-10 rounded-full bg-primary/70 mix-blend-difference" />
+                        </div>
+
+                        {/* Кнопка закрытия */}
+                        <button
+                            type="button"
+                            onClick={onClose}
+                            aria-label="Закрыть"
+                            className="absolute top-2.5 right-2.5 z-10 size-9 flex center-gor bg-primary border-sub border text-sub leading-none hover:bg-sub hover:text-primary transition-colors duration-200"
+                        >
+                            ✕
+                        </button>
+
+                        {/* Обложка */}
+                        {work.cover && (
+                            <div className="relative aspect-video sm:aspect-auto sm:min-h-104 border-sub border-b sm:border-b-0 sm:border-r overflow-hidden">
+                                <Image
+                                    src={work.cover}
+                                    alt={`${work.title}. ${work.kind}, ${work.year}`}
+                                    fill
+                                    sizes="(max-width: 640px) 100vw, 512px"
+                                    className="object-cover"
+                                />
+                            </div>
+                        )}
+
+                        {/* Контент */}
+                        <div className="flex flex-col gap-5 sm:gap-7.5 p-5 sm:p-10 sm:justify-center">
+                            <div className="flex items-center justify-between gap-4 pr-10 sm:pr-0">
+                                <Text className="text-hint text-mb-common sm:text-common">
+                                    {categoryTitle ?? work.kind}
+                                </Text>
+                                <Text className="text-hint tabular-nums text-mb-common sm:text-common">
+                                    {work.year}
+                                </Text>
+                            </div>
+
+                            <div className="flex flex-col gap-3 sm:gap-4">
+                                <LargeHead tag="h2" textSize="medium-head">
+                                    {work.title}
+                                </LargeHead>
+                                <Text className="text-hint text-pretty">
+                                    {work.summary}
+                                </Text>
+                            </div>
+
+                            <div className="flex flex-col gap-2.5 mt-1">
+                                <Link
+                                    href={`/portfolio/${work.slug}`}
+                                    className="group flex items-center justify-between gap-5 bg-sub text-primary px-5 py-4 sm:py-5 hover:bg-accent transition-colors duration-300"
+                                >
+                                    <Text className="text-primary">
+                                        {work.hasShowcase
+                                            ? "Открыть кейс"
+                                            : "Открыть работу"}
+                                    </Text>
+                                    <span
+                                        aria-hidden
+                                        className="text-mb-medium-head sm:text-medium-head leading-none"
+                                    >
+                                        →
+                                    </span>
+                                </Link>
+
+                                {work.externalHref && source && (
+                                    <Link
+                                        href={work.externalHref}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        className="group flex items-center justify-between gap-5 border-sub border px-5 py-4 sm:py-5 hover:bg-sub hover:text-primary transition-colors duration-300"
+                                    >
+                                        <Text className="group-hover:text-primary transition-colors duration-300">
+                                            {source.label}
+                                        </Text>
+                                        <span
+                                            aria-hidden
+                                            className="text-mb-medium-head sm:text-medium-head leading-none group-hover:text-primary transition-colors duration-300"
+                                        >
+                                            ↗
+                                        </span>
+                                    </Link>
+                                )}
+                            </div>
+                        </div>
+                    </motion.article>
+                </motion.div>
+            )}
+        </AnimatePresence>
+    );
+};
