@@ -1,9 +1,11 @@
+import { Type } from 'class-transformer';
 import {
   IsArray,
   IsBoolean,
   IsIn,
   IsOptional,
   IsString,
+  ValidateNested,
 } from 'class-validator';
 import type { FieldDef, FieldType } from '@katyusha/model';
 
@@ -16,6 +18,7 @@ export const FIELD_TYPES: FieldType[] = [
   'image',
   'select',
   'reference',
+  'group',
 ];
 
 export class FieldDefDto implements FieldDef {
@@ -44,4 +47,11 @@ export class FieldDefDto implements FieldDef {
   @IsOptional()
   @IsString()
   refCollectionKey?: string;
+
+  /** Под-поля для type: "group" (вложенность на один уровень). */
+  @IsOptional()
+  @IsArray()
+  @ValidateNested({ each: true })
+  @Type(() => FieldDefDto)
+  fields?: FieldDefDto[];
 }

@@ -1,0 +1,17 @@
+{
+  "comment": "tsconfig только для seed-скрипта: алиасы @/* → landing, @/shared/lib/arr → shim.",
+  "compilerOptions": {
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "target": "ES2022",
+    "baseUrl": ".",
+    "paths": {
+      "@/shared/lib/arr": ["./arr-shim.ts"],
+      "@/*": ["../../landing/*"]
+    },
+    "types": ["node"],
+    "esModuleInterop": true,
+    "skipLibCheck": true,
+    "strict": false
+  }
+}
