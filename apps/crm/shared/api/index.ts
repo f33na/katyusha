@@ -1,1 +1,3 @@
-export const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3000/api";
+export { API_BASE_URL } from "./config";
+export { apiFetch, ApiFetchError } from "./api-fetch";
+export type { ApiFetchOptions } from "./api-fetch";
