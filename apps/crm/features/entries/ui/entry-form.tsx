@@ -2,9 +2,68 @@
 
 import { useActionState, useState } from "react";
 import type { FieldDef } from "@katyusha/model";
+import { uploadMedia } from "@/entities/media";
 import { createEntryAction, type EntryState } from "../model/entry-actions";
 
 const initial: EntryState = {};
+
+/** Загрузка изображения: файл → backend → URL в data. */
+function ImageField({
+  value,
+  onChange,
+}: {
+  value: unknown;
+  onChange: (v: unknown) => void;
+}) {
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const url = typeof value === "string" ? value : "";
+
+  async function handleFile(file: File | undefined) {
+    if (!file) return;
+    setBusy(true);
+    setError(null);
+    try {
+      const asset = await uploadMedia(file);
+      onChange(asset.url);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Ошибка загрузки");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <div className="flex flex-col gap-2">
+      <div className="flex items-center gap-3">
+        <input
+          type="file"
+          accept="image/*"
+          disabled={busy}
+          onChange={(e) => handleFile(e.target.files?.[0])}
+          className="text-sm"
+        />
+        {busy && <span className="text-xs text-black/50">Загрузка…</span>}
+      </div>
+      <input
+        type="url"
+        value={url}
+        placeholder="или вставьте URL изображения"
+        onChange={(e) => onChange(e.target.value)}
+        className="rounded border border-black/15 px-3 py-2 text-sm"
+      />
+      {url && (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img
+          src={url}
+          alt="превью"
+          className="h-24 w-auto rounded border border-black/10 object-cover"
+        />
+      )}
+      {error && <span className="text-xs text-red-600">{error}</span>}
+    </div>
+  );
+}
 
 /** Приводит сырое значение из инпута к типу поля для JSON data. */
 function coerce(field: FieldDef, raw: unknown): unknown {
@@ -25,6 +84,8 @@ function FieldInput({
   const base = "rounded border border-black/15 px-3 py-2";
 
   switch (field.type) {
+    case "image":
+      return <ImageField value={value} onChange={onChange} />;
     case "boolean":
       return (
         <input
