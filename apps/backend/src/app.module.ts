@@ -10,6 +10,7 @@ import { UsersModule } from './users/users.module';
 import { ProjectsModule } from './projects/projects.module';
 import { CollectionsModule } from './collections/collections.module';
 import { EntriesModule } from './entries/entries.module';
+import { PublicModule } from './public/public.module';
 
 @Module({
   imports: [
@@ -24,6 +25,7 @@ import { EntriesModule } from './entries/entries.module';
     ProjectsModule,
     CollectionsModule,
     EntriesModule,
+    PublicModule,
   ],
   controllers: [AppController],
   providers: [AppService],
