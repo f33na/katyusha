@@ -11,7 +11,7 @@ export const URL =
  * на статических данных из features/* (фолбэк), как и прежде.
  */
 export const CONTENT_API_URL = process.env.CONTENT_API_URL ?? "";
-export const CONTENT_PROJECT = process.env.CONTENT_PROJECT ?? "katyusha-landing";
+export const CONTENT_PROJECT = process.env.CONTENT_PROJECT ?? "katyusha";
 
 /**
  * Токен превью черновиков. Пусто (прод по умолчанию) → draftMode не задействуется,

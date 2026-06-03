@@ -5,12 +5,11 @@ import { TextedLogo } from "@/shared/ui/logo";
 import { Wrapper } from "./wrapper";
 import { ButtonLink } from "./button-link";
 import { BubbleMenu } from "./bubble-menu";
-import { navigation } from "../config/navigation";
+import type { Navigation } from "../model/types";
 
-const pinned = navigation.navs.filter((nav) => nav.pinned);
-
-export const Header = () => {
+export const Header = ({ navigation }: { navigation: Navigation }) => {
     const [isOpen, setIsOpen] = useState<boolean>(false);
+    const pinned = navigation.navs.filter((nav) => nav.pinned);
 
     return (
         <Wrapper>
@@ -30,6 +29,7 @@ export const Header = () => {
                     ))}
                 </nav>
                 <BubbleMenu
+                    navs={navigation.navs}
                     isOpen={isOpen}
                     onToggle={() => setIsOpen((prev) => !prev)}
                     onClose={() => setIsOpen(false)}

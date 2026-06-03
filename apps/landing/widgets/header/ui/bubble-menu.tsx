@@ -13,16 +13,14 @@ import {
 import { useLenis } from "lenis/react";
 import { cn } from "@/shared/ui";
 import { ToButton } from "@/shared/lib/nav";
-import { navigation } from "../config/navigation";
+import type { NavItem } from "../model/types";
 
 type BubbleMenuProps = {
+  navs: NavItem[];
   isOpen: boolean;
   onToggle: () => void;
   onClose: () => void;
 };
-
-// В bubble-меню — только незакреплённые пункты (pinned живут кнопками в хедере)
-const menuItems = navigation.navs.filter((nav) => !nav.pinned);
 
 // Кривые из animate.md: вход — «bubble»-перелёт (ease-out-back), выход — резкий ease-in
 const EASE_OUT_BACK = [0.34, 1.56, 0.64, 1] as const;
@@ -38,9 +36,16 @@ const useIsClient = () =>
     () => false,
   );
 
-export const BubbleMenu = ({ isOpen, onToggle, onClose }: BubbleMenuProps) => {
+export const BubbleMenu = ({
+  navs,
+  isOpen,
+  onToggle,
+  onClose,
+}: BubbleMenuProps) => {
   const pathname = usePathname();
   const isHome = pathname === "/";
+  // В bubble-меню — только незакреплённые пункты (pinned живут кнопками в хедере)
+  const menuItems = navs.filter((nav) => !nav.pinned);
   const reduce = useReducedMotion();
   // <ReactLenis root /> не оборачивает children → контекст пуст, useLenis вернёт
   // undefined. Держим вызов на будущее + страхуемся overflow ниже.

@@ -1,8 +1,9 @@
-import { fenContacts, grichContacts } from "@/entities/contacts";
+import { getContacts } from "@/entities/contacts/api/content";
 import { BigText, Section, Text } from "@/shared/ui";
 import Link from "next/link";
 
-export const Footer = () => {
+export const Footer = async () => {
+    const { grich: grichContacts, fen: fenContacts } = await getContacts();
     return (
         <footer className="relative flex flex-col w-full min-h-67.5 sm:min-h-82.5 bg-sub gap-10">
             <Section className="flex-1">

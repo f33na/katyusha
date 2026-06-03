@@ -12,31 +12,18 @@ import Link from "next/link";
 import * as m from "motion/react-client";
 import { DirectionCard } from "@/entities/direction";
 import { getDirectionMap } from "@/features/services";
+import { getAboutContent } from "../api/content";
 
 const once = { once: true };
 
-const principles = [
-    {
-        title: "Смысл",
-        text: "Каждое визуальное решение несёт идею. Мы не делаем «красиво ради красоты» — мы ищем суть и строим вокруг неё.",
-    },
-    {
-        title: "Система",
-        text: "Бренд — это не логотип, это язык. Мы строим визуальные системы, которые работают в любом контексте и масштабе.",
-    },
-    {
-        title: "Время",
-        text: "Хороший дизайн живёт долго. Наши решения не устаревают вместе со следующим трендом — они создаются с расчётом на будущее.",
-    },
-    {
-        title: "Контекст",
-        text: "Мы базируемся в Магнитогорске, но работаем worldwide. Локальные корни, глобальный взгляд и понимание разных рынков.",
-    },
-];
-
 export const AboutPage = async () => {
-    const directionMap = await getDirectionMap();
+    const [directionMap, content] = await Promise.all([
+        getDirectionMap(),
+        getAboutContent(),
+    ]);
     const bundles = Object.values(directionMap);
+    const { heroWords, intro1, intro2, aboutP1, aboutP2, principles, uikitBlurb } =
+        content;
 
     return (
         <Page className="gap-15 sm:gap-40 pb-7.5 sm:pb-20">
@@ -45,7 +32,7 @@ export const AboutPage = async () => {
                 containerClassName="justify-center gap-5 sm:gap-12.5"
             >
                 <h1 className="font-bold leading-tight text-sub -tracking-[5%] text-mb-extra-large-head sm:text-extra-large-head">
-                    {["БУДУЩЕЕ", "НАЧИНАЕТСЯ", "С", "ФОРМЫ."].map(
+                    {heroWords.map(
                         (word, i, arr) => (
                             <m.span
                                 key={word}
@@ -72,18 +59,14 @@ export const AboutPage = async () => {
                         viewport={once}
                         className="flex-1 md:basis-113.75"
                     >
-                        «Катюша» — студия дизайна, работающая на стыке смысла
-                        и визуального языка. Мы создаём бренды, которые
-                        выдерживают время.
+                        {intro1}
                     </MotionText>
                     <MotionText
                         {...textInViewAnimationWithDelay(1)}
                         viewport={once}
                         className="flex-1 md:basis-113.75 text-end md:text-start"
                     >
-                        Базируемся в Магнитогорске.
-                        <br />
-                        Работаем Worldwide.
+                        {intro2}
                     </MotionText>
                 </article>
             </Section>
@@ -102,21 +85,14 @@ export const AboutPage = async () => {
                         viewport={once}
                         className="flex-1"
                     >
-                        Мы основаны на убеждении, что визуальный язык — это не
-                        украшение, а инструмент. Каждый проект начинается с
-                        вопроса: что стоит за этим брендом? Какую идею он
-                        несёт? Только поняв суть, мы переходим к форме.
+                        {aboutP1}
                     </MotionText>
                     <MotionText
                         {...textInViewAnimationWithDelay(1)}
                         viewport={once}
                         className="flex-1"
                     >
-                        Студия была основана людьми, влюблёнными в движение и
-                        форму. За годы работы мы выработали собственный подход:
-                        строгость концепции, свобода исполнения, долговечность
-                        результата. Мы не гонимся за трендами — мы создаём
-                        решения, которые будут актуальны через десять лет.
+                        {aboutP2}
                     </MotionText>
                 </div>
             </MotionSection>
@@ -181,9 +157,7 @@ export const AboutPage = async () => {
                     </MotionLargeHead>
                     <div className="flex flex-col gap-4 sm:gap-5 md:max-w-sm">
                         <MotionText {...textInViewAnimationWithDelay(0)} viewport={once}>
-                            У нас есть собственная дизайн-система и библиотека
-                            компонентов. Всё, что вы видите на этом сайте —
-                            результат нашего UI кита.
+                            {uikitBlurb}
                         </MotionText>
                         <Link
                             href="/about/uikit"
