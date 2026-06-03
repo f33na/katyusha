@@ -1,13 +1,13 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { FindOptionsWhere, Repository } from 'typeorm';
 import { ProjectEntity } from '../projects/project.entity';
 import { CollectionEntity } from '../collections/collection.entity';
 import { EntryEntity } from '../entries/entry.entity';
 
 /**
- * Публичное read-only чтение опубликованного контента по slug проекта и key коллекции.
- * Без авторизации — отдаёт только записи со статусом published.
+ * Публичное read-only чтение контента по slug проекта и key коллекции.
+ * По умолчанию — только published; в режиме preview (валидный токен) — все статусы.
  */
 @Injectable()
 export class PublicService {
@@ -40,23 +40,29 @@ export class PublicService {
   async listPublished(
     projectSlug: string,
     collectionKey: string,
+    includeDrafts = false,
   ): Promise<EntryEntity[]> {
     const collection = await this.resolveCollection(projectSlug, collectionKey);
-    return this.entries.find({
-      where: { collectionId: collection.id, status: 'published' },
-      order: { createdAt: 'ASC' },
-    });
+    const where: FindOptionsWhere<EntryEntity> = {
+      collectionId: collection.id,
+    };
+    if (!includeDrafts) where.status = 'published';
+    return this.entries.find({ where, order: { createdAt: 'ASC' } });
   }
 
   async getPublished(
     projectSlug: string,
     collectionKey: string,
     entrySlug: string,
+    includeDrafts = false,
   ): Promise<EntryEntity> {
     const collection = await this.resolveCollection(projectSlug, collectionKey);
-    const entry = await this.entries.findOne({
-      where: { collectionId: collection.id, slug: entrySlug, status: 'published' },
-    });
+    const where: FindOptionsWhere<EntryEntity> = {
+      collectionId: collection.id,
+      slug: entrySlug,
+    };
+    if (!includeDrafts) where.status = 'published';
+    const entry = await this.entries.findOne({ where });
     if (!entry) throw new NotFoundException('Запись не найдена');
     return entry;
   }
