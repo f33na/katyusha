@@ -8,7 +8,7 @@ import {
     sectionInViewAnimation,
     textInViewAnimation,
 } from "@/shared/ui";
-import { getWorkBySlug, portfolioGroups } from "@/features/portfolio";
+import { findWork, getPortfolioGroups } from "@/features/portfolio";
 import { WorkGallery } from "@/entities/work";
 import { FeaturedWork } from "./featured-work";
 import { GalleryHint } from "./gallery-hint";
@@ -16,11 +16,14 @@ import { GalleryHint } from "./gallery-hint";
 /** Работа-витрина для большого баннера (хардкод: сайт студии). */
 const FEATURED_SLUG = "katyusha-site";
 
-export const PortfolioSection = () => {
-    const featured = getWorkBySlug(FEATURED_SLUG);
+export const PortfolioSection = async () => {
+    const [featured, allGroups] = await Promise.all([
+        findWork(FEATURED_SLUG),
+        getPortfolioGroups(),
+    ]);
 
     // Из каруселей убираем главную работу и пустые после этого группы.
-    const groups = portfolioGroups
+    const groups = allGroups
         .map((group) => ({
             ...group,
             works: group.works.filter((w) => w.slug !== FEATURED_SLUG),
