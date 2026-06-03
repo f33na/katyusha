@@ -12,6 +12,7 @@ import { CollectionsModule } from './collections/collections.module';
 import { EntriesModule } from './entries/entries.module';
 import { PublicModule } from './public/public.module';
 import { MediaModule } from './media/media.module';
+import { AdminModule } from './admin/admin.module';
 
 @Module({
   imports: [
@@ -28,6 +29,7 @@ import { MediaModule } from './media/media.module';
     EntriesModule,
     PublicModule,
     MediaModule,
+    AdminModule,
   ],
   controllers: [AppController],
   providers: [AppService],

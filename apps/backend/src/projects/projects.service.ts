@@ -35,6 +35,14 @@ export class ProjectsService {
       .getMany();
   }
 
+  /** Проекты, которыми владеет указанный пользователь (для админа). */
+  findAllOwnedBy(ownerId: string): Promise<ProjectEntity[]> {
+    return this.projects.find({
+      where: { ownerId },
+      order: { createdAt: 'DESC' },
+    });
+  }
+
   /** Достаёт проект с проверкой доступа пользователя. */
   async findOneForUser(id: string, userId: string): Promise<ProjectEntity> {
     const project = await this.projects.findOne({ where: { id } });

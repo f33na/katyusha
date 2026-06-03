@@ -20,6 +20,10 @@ export class UsersService {
     return this.users.findOne({ where: { id } });
   }
 
+  findAll(): Promise<UserEntity[]> {
+    return this.users.find({ order: { createdAt: 'ASC' } });
+  }
+
   async create(dto: CreateUserDto): Promise<UserEntity> {
     const existing = await this.findByEmail(dto.email);
     if (existing) throw new ConflictException('Email уже занят');
