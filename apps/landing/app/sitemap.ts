@@ -1,9 +1,10 @@
 import { MetadataRoute } from "next";
-import { allWorks } from "@/features/portfolio";
+import { getAllWorks } from "@/features/portfolio";
 
 const BASE = "https://katyusha.team";
 
-export default function sitemap(): MetadataRoute.Sitemap {
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const allWorks = await getAllWorks();
   const workRoutes: MetadataRoute.Sitemap = allWorks.map((work) => ({
     url: `${BASE}/portfolio/${work.slug}`,
     lastModified: new Date(),

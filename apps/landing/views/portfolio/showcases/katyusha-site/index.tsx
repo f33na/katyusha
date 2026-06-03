@@ -11,7 +11,7 @@ import {
   Text,
   textInViewAnimation,
 } from "@/shared/ui";
-import { allWorks, getWorkBySlug } from "@/features/portfolio";
+import { getAllWorks, findWork } from "@/features/portfolio";
 import { WorkCard } from "@/entities/work";
 import { WorkSchema } from "../../lib/schema";
 
@@ -43,8 +43,11 @@ const stack = [
   { name: "Lenis", note: "плавный скролл" },
 ];
 
-export const KatyushaSiteShowcase = () => {
-  const work = getWorkBySlug("katyusha-site");
+export const KatyushaSiteShowcase = async () => {
+  const [work, allWorks] = await Promise.all([
+    findWork("katyusha-site"),
+    getAllWorks(),
+  ]);
   const otherWorks = allWorks
     .filter((w) => w.slug !== "katyusha-site" && w.cover)
     .slice(0, 4);

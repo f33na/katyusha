@@ -1,12 +1,13 @@
 export {
-    allWorks,
-    allWorkSlugs,
     works,
     workCategories,
     categoryMap,
-    portfolioGroups,
-    getWorkBySlug,
+    getWorks,
+    getAllWorks,
+    getAllWorkSlugs,
+    findWork,
     getCategory,
+    getPortfolioGroups,
     getRelatedWorks,
 } from "./model";
 export type { PortfolioGroup } from "./model";

@@ -29,10 +29,10 @@ type WorkPageProps = {
  * Работы с `hasShowcase: true` обслуживаются самописными showcase-страницами,
  * а не этим компонентом.
  */
-export const WorkPage = ({ work }: WorkPageProps) => {
+export const WorkPage = async ({ work }: WorkPageProps) => {
     const category = categoryMap[work.category];
     const source = externalSource(work.externalHref);
-    const related = getRelatedWorks(work.slug);
+    const related = await getRelatedWorks(work.slug);
 
     const meta = [
         { term: "Тип", value: work.kind },

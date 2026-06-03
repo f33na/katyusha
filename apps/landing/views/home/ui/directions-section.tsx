@@ -1,4 +1,4 @@
-import { allDirections, directionMap } from "@/features/services";
+import { getDirectionMap } from "@/features/services";
 import { DirectionCard } from "@/entities/direction";
 import {
     MotionExtraLargeHead,
@@ -7,7 +7,10 @@ import {
     textInViewAnimation,
 } from "@/shared/ui";
 
-export const DirectionsSection = () => {
+export const DirectionsSection = async () => {
+    const directionMap = await getDirectionMap();
+    const bundles = Object.values(directionMap);
+
     return (
         <MotionSection
             id="directions"
@@ -18,8 +21,7 @@ export const DirectionsSection = () => {
                 НАПРАВЛЕНИЯ
             </MotionExtraLargeHead>
             <ul className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-5">
-                {allDirections.map((direction) => {
-                    const { services } = directionMap[direction.slug];
+                {bundles.map(({ direction, services }) => {
                     const subCount = services.flatMap((s) => s.subs).length;
                     return (
                         <li key={direction.slug}>

@@ -1,4 +1,4 @@
-import { allDirections, directionMap } from "@/features/services";
+import { getDirectionMap } from "@/features/services";
 import { DirectionCard } from "@/entities/direction";
 import { Page } from "@/widgets/page";
 import {
@@ -7,7 +7,10 @@ import {
     Text,
 } from "@/shared/ui";
 
-export const DirectionsPage = () => {
+export const DirectionsPage = async () => {
+    const directionMap = await getDirectionMap();
+    const bundles = Object.values(directionMap);
+
     return (
         <Page className="gap-15 sm:gap-40 pb-20">
             <Section containerClassName="pt-32 sm:pt-40 gap-7.5 sm:gap-20">
@@ -19,8 +22,7 @@ export const DirectionsPage = () => {
                     </Text>
                 </div>
                 <ul className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-5">
-                    {allDirections.map((direction) => {
-                        const { services } = directionMap[direction.slug];
+                    {bundles.map(({ direction, services }) => {
                         const subCount = services.flatMap((s) => s.subs).length;
                         return (
                             <li key={direction.slug}>

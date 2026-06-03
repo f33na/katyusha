@@ -1,14 +1,15 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { allWorkSlugs, getWorkBySlug } from "@/features/portfolio";
+import { getAllWorkSlugs, findWork } from "@/features/portfolio";
 import { WorkPage, buildWorkMetadata, getShowcase } from "@/views/portfolio";
 
 type PageProps = {
     params: Promise<{ slug: string }>;
 };
 
-export function generateStaticParams() {
-    return allWorkSlugs.map((slug) => ({ slug }));
+export async function generateStaticParams() {
+    const slugs = await getAllWorkSlugs();
+    return slugs.map((slug) => ({ slug }));
 }
 
 export const dynamicParams = false;
@@ -21,7 +22,7 @@ export async function generateMetadata({
     const showcase = getShowcase(slug);
     if (showcase) return showcase.metadata;
 
-    const work = getWorkBySlug(slug);
+    const work = await findWork(slug);
     if (!work) return {};
 
     return buildWorkMetadata(work);
@@ -37,7 +38,7 @@ export default async function WorkRoute({ params }: PageProps) {
         return <Component />;
     }
 
-    const work = getWorkBySlug(slug);
+    const work = await findWork(slug);
     if (!work) notFound();
 
     return <WorkPage work={work} />;

@@ -7,11 +7,16 @@ import {
     Text,
     textInViewAnimation,
 } from "@/shared/ui";
-import { allWorks, portfolioGroups } from "@/features/portfolio";
+import { getAllWorks, getPortfolioGroups } from "@/features/portfolio";
 import { PortfolioGroupBlock } from "./portfolio-group";
 import { PortfolioListSchema } from "../lib/schema";
 
-export const PortfolioPage = () => {
+export const PortfolioPage = async () => {
+    const [allWorks, portfolioGroups] = await Promise.all([
+        getAllWorks(),
+        getPortfolioGroups(),
+    ]);
+
     return (
         <Page className="gap-15 sm:gap-40 pb-20">
             <PortfolioListSchema works={allWorks} />
