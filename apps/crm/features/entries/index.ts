@@ -1,3 +1,8 @@
 export { EntryForm } from "./ui/entry-form";
+export { EntryRow } from "./ui/entry-row";
 export { DeleteEntryButton } from "./ui/delete-entry-button";
-export { createEntryAction, deleteEntryAction } from "./model/entry-actions";
+export {
+  createEntryAction,
+  updateEntryAction,
+  deleteEntryAction,
+} from "./model/entry-actions";

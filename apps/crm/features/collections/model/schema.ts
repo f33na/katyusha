@@ -9,18 +9,31 @@ export const FIELD_TYPES = [
   "image",
   "select",
   "reference",
+  "group",
 ] as const;
 
+const keyRegex = /^[a-zA-Z][a-zA-Z0-9_]*$/;
+
+/** Под-поле группы — без дальнейшей вложенности (один уровень). */
+const subFieldDefSchema = z.object({
+  key: z.string().regex(keyRegex, "ключ: латиница/цифры/_, с буквы"),
+  label: z.string().min(1, "укажите подпись"),
+  type: z.enum(FIELD_TYPES),
+  required: z.boolean().optional(),
+  multiple: z.boolean().optional(),
+  options: z.array(z.string()).optional(),
+});
+
 export const fieldDefSchema = z.object({
-  key: z
-    .string()
-    .regex(/^[a-zA-Z][a-zA-Z0-9_]*$/, "ключ: латиница/цифры/_, с буквы"),
+  key: z.string().regex(keyRegex, "ключ: латиница/цифры/_, с буквы"),
   label: z.string().min(1, "укажите подпись"),
   type: z.enum(FIELD_TYPES),
   required: z.boolean().optional(),
   multiple: z.boolean().optional(),
   options: z.array(z.string()).optional(),
   refCollectionKey: z.string().optional(),
+  /** Под-поля для type: "group". */
+  fields: z.array(subFieldDefSchema).optional(),
 });
 
 export const collectionSchema = z.object({

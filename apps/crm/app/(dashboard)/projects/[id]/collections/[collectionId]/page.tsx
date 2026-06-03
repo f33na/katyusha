@@ -1,8 +1,8 @@
 import Link from "next/link";
 import { getMyAccess } from "@/entities/project";
 import { getCollection } from "@/entities/collection";
-import { listEntries, EntryCard } from "@/entities/entry";
-import { EntryForm, DeleteEntryButton } from "@/features/entries";
+import { listEntries } from "@/entities/entry";
+import { EntryForm, EntryRow } from "@/features/entries";
 import { canEdit } from "@/shared/lib/permissions";
 import { Badge, MediumHead, SmallHead, Text } from "@/shared/ui";
 
@@ -50,18 +50,14 @@ export default async function CollectionPage({
           ) : (
             <div className="grid gap-3">
               {entries.map((entry) => (
-                <div key={entry.id} className="flex items-start gap-3">
-                  <div className="flex-1">
-                    <EntryCard entry={entry} />
-                  </div>
-                  {editable && (
-                    <DeleteEntryButton
-                      id={entry.id}
-                      collectionId={collectionId}
-                      projectId={id}
-                    />
-                  )}
-                </div>
+                <EntryRow
+                  key={entry.id}
+                  entry={entry}
+                  fields={collection.fields}
+                  projectId={id}
+                  collectionId={collectionId}
+                  editable={editable}
+                />
               ))}
             </div>
           )}
