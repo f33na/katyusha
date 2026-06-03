@@ -38,7 +38,7 @@ export class EntriesService {
     dto: CreateEntryDto,
     userId: string,
   ): Promise<EntryEntity> {
-    const collection = await this.collections.findOneForUser(
+    const collection = await this.collections.assertCanEdit(
       collectionId,
       userId,
     );
@@ -61,13 +61,14 @@ export class EntriesService {
     dto: UpdateEntryDto,
     userId: string,
   ): Promise<EntryEntity> {
-    const entry = await this.findOneForUser(id, userId);
+    const entry = await this.entries.findOne({ where: { id } });
+    if (!entry) throw new NotFoundException('Запись не найдена');
+    const collection = await this.collections.assertCanEdit(
+      entry.collectionId,
+      userId,
+    );
 
     if (dto.data) {
-      const collection = await this.collections.findOneForUser(
-        entry.collectionId,
-        userId,
-      );
       validateEntryData(dto.data, collection.fields);
       entry.data = dto.data;
     }
@@ -82,7 +83,9 @@ export class EntriesService {
   }
 
   async remove(id: string, userId: string): Promise<void> {
-    const entry = await this.findOneForUser(id, userId);
+    const entry = await this.entries.findOne({ where: { id } });
+    if (!entry) throw new NotFoundException('Запись не найдена');
+    await this.collections.assertCanEdit(entry.collectionId, userId);
     await this.entries.remove(entry);
   }
 }

@@ -40,12 +40,20 @@ export class CollectionsService {
     return collection;
   }
 
+  /** Коллекция с проверкой прав на редактирование (editor+). */
+  async assertCanEdit(id: string, userId: string): Promise<CollectionEntity> {
+    const collection = await this.collections.findOne({ where: { id } });
+    if (!collection) throw new NotFoundException('Коллекция не найдена');
+    await this.projects.assertRole(collection.projectId, userId, 'editor');
+    return collection;
+  }
+
   async create(
     projectId: string,
     dto: CreateCollectionDto,
     userId: string,
   ): Promise<CollectionEntity> {
-    await this.projects.findOneForUser(projectId, userId);
+    await this.projects.assertRole(projectId, userId, 'editor');
     const existing = await this.collections.findOne({
       where: { projectId, key: dto.key },
     });
@@ -67,7 +75,7 @@ export class CollectionsService {
     dto: UpdateCollectionDto,
     userId: string,
   ): Promise<CollectionEntity> {
-    const collection = await this.findOneForUser(id, userId);
+    const collection = await this.assertCanEdit(id, userId);
     Object.assign(collection, {
       name: dto.name ?? collection.name,
       fields: dto.fields ?? collection.fields,
@@ -76,7 +84,7 @@ export class CollectionsService {
   }
 
   async remove(id: string, userId: string): Promise<void> {
-    const collection = await this.findOneForUser(id, userId);
+    const collection = await this.assertCanEdit(id, userId);
     await this.collections.remove(collection);
   }
 }
