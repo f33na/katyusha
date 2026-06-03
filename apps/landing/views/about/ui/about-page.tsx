@@ -11,7 +11,7 @@ import {
 import Link from "next/link";
 import * as m from "motion/react-client";
 import { DirectionCard } from "@/entities/direction";
-import { allDirections, directionMap } from "@/features/services";
+import { getDirectionMap } from "@/features/services";
 
 const once = { once: true };
 
@@ -34,7 +34,10 @@ const principles = [
     },
 ];
 
-export const AboutPage = () => {
+export const AboutPage = async () => {
+    const directionMap = await getDirectionMap();
+    const bundles = Object.values(directionMap);
+
     return (
         <Page className="gap-15 sm:gap-40 pb-7.5 sm:pb-20">
             <Section
@@ -151,8 +154,7 @@ export const AboutPage = () => {
                     НАПРАВЛЕНИЯ
                 </MotionLargeHead>
                 <ul className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-5">
-                    {allDirections.map((direction) => {
-                        const { services } = directionMap[direction.slug];
+                    {bundles.map(({ direction, services }) => {
                         const subCount = services.flatMap((s) => s.subs).length;
                         return (
                             <li key={direction.slug}>

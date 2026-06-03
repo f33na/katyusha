@@ -10,7 +10,7 @@
 // блок сдвигается влево, справа раскрывается INFO-бокс родительской категории.
 // Вращение: лёгкий холостой ход + разгон от скролла страницы + драг с инерцией.
 
-import { useRef, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import {
   AnimatePresence,
@@ -21,19 +21,12 @@ import {
   useScroll,
   useVelocity,
 } from "motion/react";
-import type { DirectionSlug } from "@/entities/direction";
+import type { Direction, DirectionSlug } from "@/entities/direction";
 import type { Service } from "@/entities/service";
 import { BigText, cn, LargeHead, SmallHead, Text } from "@/shared/ui";
-import { allServices, directionMap } from "../model";
+import { buildDirectionMap } from "../model";
 import { ServicesCounter } from "./services-counter";
 import { ServiceCost } from "./service-cost";
-
-// Плоский список всех под-услуг с их родительской категорией.
-const ITEMS = allServices.flatMap((service) =>
-  service.subs.map((sub) => ({ sub, service })),
-);
-// Спиц ровно столько, сколько под-услуг — каждая по одному разу на оборот.
-const SPOKES = ITEMS.length;
 
 // Холостое вращение, град/с — колесо живёт даже без действий пользователя.
 const IDLE_SPEED = 6;
@@ -62,9 +55,6 @@ const priceLabel = (service: Service): string => {
   return costs.length ? `от ${Math.min(...costs)} $` : "по запросу";
 };
 
-const otherSlug = (slug: DirectionSlug): DirectionSlug =>
-  slug === "development" ? "design" : "development";
-
 // Анимации INFO-бокса: контейнер въезжает и каскадом проявляет содержимое.
 const EASE_OUT = [0.22, 1, 0.36, 1] as const;
 const infoBox = {
@@ -80,7 +70,11 @@ const infoBox = {
       delayChildren: 0.1,
     },
   },
-  exit: { opacity: 0, x: 56, transition: { duration: 0.28, ease: [0.4, 0, 1, 1] as const } },
+  exit: {
+    opacity: 0,
+    x: 56,
+    transition: { duration: 0.28, ease: [0.4, 0, 1, 1] as const },
+  },
 };
 const infoItem = {
   hidden: { opacity: 0, y: 16 },
@@ -91,16 +85,50 @@ const infoList = {
   show: { transition: { staggerChildren: 0.05, delayChildren: 0.04 } },
 };
 
-export const ServicesCarousel = () => {
+type ServicesCarouselProps = {
+  directions: Direction[];
+  services: Service[];
+};
+
+export const ServicesCarousel = ({
+  directions,
+  services: allServices,
+}: ServicesCarouselProps) => {
   const reduceMotion = useReducedMotion();
-  const [activeSlug, setActiveSlug] = useState<DirectionSlug>("development");
+
+  // Карта направлений и плоский список всех под-услуг — из переданного контента.
+  const directionMap = useMemo(
+    () => buildDirectionMap(directions, allServices),
+    [directions, allServices],
+  );
+  // Плоский список всех под-услуг с их родительской категорией.
+  const ITEMS = useMemo(
+    () =>
+      allServices.flatMap((service) =>
+        service.subs.map((sub) => ({ sub, service })),
+      ),
+    [allServices],
+  );
+  // Спиц ровно столько, сколько под-услуг — каждая по одному разу на оборот.
+  const SPOKES = ITEMS.length;
+
+  // По умолчанию — «разработка» (или первое доступное направление).
+  const defaultSlug =
+    directions.find((d) => d.slug === "development")?.slug ??
+    directions[0]?.slug;
+  const [activeSlug, setActiveSlug] = useState<DirectionSlug>(defaultSlug);
   const [selected, setSelected] = useState<Service | null>(null);
 
+  // Следующее направление по кругу — для переключателя в центре.
+  const otherSlug = (slug: DirectionSlug): DirectionSlug =>
+    directions.find((d) => d.slug !== slug)?.slug ?? slug;
+
   // Центр (переключатель + счётчик) живёт по выбранному направлению.
-  const { direction, services } = directionMap[activeSlug];
+  const { direction, services } =
+    directionMap[activeSlug] ?? Object.values(directionMap)[0];
   // Направление выбранной категории — для INFO-бокса.
   const selectedDir = selected
-    ? directionMap[selected.directionSlug as DirectionSlug].direction
+    ? (directionMap[selected.directionSlug]?.direction ?? null)
     : null;
 
   // --- вращение ---
@@ -133,9 +161,15 @@ export const ServicesCarousel = () => {
     // (текст горизонтальный). Положение на окружности не меняется.
     const target = selected ? 1 : 0;
     if (straighten.current < target) {
-      straighten.current = Math.min(target, straighten.current + dt * STRAIGHTEN_SPEED);
+      straighten.current = Math.min(
+        target,
+        straighten.current + dt * STRAIGHTEN_SPEED,
+      );
     } else if (straighten.current > target) {
-      straighten.current = Math.max(target, straighten.current - dt * STRAIGHTEN_SPEED);
+      straighten.current = Math.max(
+        target,
+        straighten.current - dt * STRAIGHTEN_SPEED,
+      );
     }
     const p = straighten.current;
     const rot = rotation.get();

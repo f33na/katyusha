@@ -1,3 +1,4 @@
+import { notFound } from "next/navigation";
 import type { DirectionSlug } from "@/entities/direction";
 import { getDirectionBundle, ServicesList } from "@/features/services";
 import { Page } from "@/widgets/page";
@@ -8,8 +9,12 @@ type DirectionServicesPageProps = {
     slug: DirectionSlug;
 };
 
-export const DirectionServicesPage = ({ slug }: DirectionServicesPageProps) => {
-    const { direction, services } = getDirectionBundle(slug);
+export const DirectionServicesPage = async ({
+    slug,
+}: DirectionServicesPageProps) => {
+    const bundle = await getDirectionBundle(slug);
+    if (!bundle) notFound();
+    const { direction, services } = bundle;
     const totalSubs = services.flatMap((s) => s.subs).length;
 
     return (
