@@ -6,8 +6,9 @@ const TOKEN_COOKIE = "katyusha_token";
 /**
  * Защита приватной зоны: без токена — на /login, с токеном на /login — на дашборд.
  * Matcher исключает статику и файлы с расширением.
+ * (Next 16: конвенция proxy вместо устаревшего middleware.)
  */
-export function middleware(req: NextRequest) {
+export function proxy(req: NextRequest) {
   const token = req.cookies.get(TOKEN_COOKIE)?.value;
   const isLogin = req.nextUrl.pathname.startsWith("/login");
 
