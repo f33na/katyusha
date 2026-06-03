@@ -8,6 +8,8 @@ import { RedisModule } from './redis/redis.module';
 import { AuthModule } from './auth/auth.module';
 import { UsersModule } from './users/users.module';
 import { ProjectsModule } from './projects/projects.module';
+import { CollectionsModule } from './collections/collections.module';
+import { EntriesModule } from './entries/entries.module';
 
 @Module({
   imports: [
@@ -20,6 +22,8 @@ import { ProjectsModule } from './projects/projects.module';
     UsersModule,
     AuthModule,
     ProjectsModule,
+    CollectionsModule,
+    EntriesModule,
   ],
   controllers: [AppController],
   providers: [AppService],
