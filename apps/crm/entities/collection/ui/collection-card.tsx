@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { Collection } from "@katyusha/model";
+import { Badge, SmallHead, Text } from "@/shared/ui";
 
 export function CollectionCard({
   projectId,
@@ -11,15 +12,17 @@ export function CollectionCard({
   return (
     <Link
       href={`/projects/${projectId}/collections/${collection.id}`}
-      className="block rounded-lg border border-black/10 p-4 hover:border-black/30"
+      className="flex flex-col gap-2 border border-sub/15 p-5 transition-colors duration-200 hover:border-sub"
     >
-      <div className="flex items-center justify-between gap-2">
-        <h3 className="font-medium">{collection.name}</h3>
-        <span className="text-xs text-black/50">/{collection.key}</span>
+      <div className="flex items-start justify-between gap-3">
+        <SmallHead tag="h3" textSize="small-head">
+          {collection.name}
+        </SmallHead>
+        <Badge variant="secondary">/{collection.key}</Badge>
       </div>
-      <p className="mt-1 text-sm text-black/50">
+      <Text className="text-hint" textSize="common">
         {collection.fields.length} полей
-      </p>
+      </Text>
     </Link>
   );
 }

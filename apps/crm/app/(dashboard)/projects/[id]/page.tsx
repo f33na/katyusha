@@ -2,6 +2,7 @@ import Link from "next/link";
 import { getProject } from "@/entities/project";
 import { listCollections, CollectionCard } from "@/entities/collection";
 import { CreateCollectionForm, DeleteCollectionButton } from "@/features/collections";
+import { MediumHead, SmallHead, Text } from "@/shared/ui";
 
 export default async function ProjectPage({
   params,
@@ -16,21 +17,28 @@ export default async function ProjectPage({
 
   return (
     <div className="flex flex-col gap-6">
-      <div>
-        <Link href="/" className="text-sm text-black/50 hover:text-black">
+      <div className="flex flex-col gap-2">
+        <Link
+          href="/"
+          className="text-hint underline-hovered-text self-start text-common"
+        >
           ← Проекты
         </Link>
-        <h1 className="mt-1 text-lg font-semibold">{project.name}</h1>
-        <p className="text-sm text-black/50">/{project.slug}</p>
+        <MediumHead tag="h1" textSize="medium-head">
+          {project.name}
+        </MediumHead>
+        <Text className="text-hint">/{project.slug}</Text>
       </div>
 
       <div className="grid gap-8 md:grid-cols-[1fr_360px]">
-        <section className="flex flex-col gap-3">
-          <h2 className="font-medium">Коллекции</h2>
+        <section className="flex flex-col gap-4">
+          <SmallHead tag="h2" textSize="small-head">
+            Коллекции
+          </SmallHead>
           {collections.length === 0 ? (
-            <p className="text-sm text-black/50">
+            <Text className="text-hint">
               Пока нет коллекций. Создайте первую справа.
-            </p>
+            </Text>
           ) : (
             <div className="grid gap-3">
               {collections.map((collection) => (

@@ -1,4 +1,10 @@
 import type { Entry } from "@katyusha/model";
+import { Badge, Text, type ComponentVariant } from "@/shared/ui";
+
+const statusVariant: Record<Entry["status"], ComponentVariant> = {
+  draft: "secondary",
+  published: "accent",
+};
 
 const statusLabel: Record<Entry["status"], string> = {
   draft: "черновик",
@@ -15,16 +21,18 @@ function preview(data: Record<string, unknown>): string {
 
 export function EntryCard({ entry }: { entry: Entry }) {
   return (
-    <article className="rounded-lg border border-black/10 p-4">
-      <div className="flex items-center justify-between gap-2">
-        <span className="text-sm font-medium">
+    <article className="flex flex-col gap-2 border border-sub/15 p-5">
+      <div className="flex items-center justify-between gap-3">
+        <Text tag="p" className="text-sub" textSize="common">
           {entry.slug || entry.id.slice(0, 8)}
-        </span>
-        <span className="text-xs text-black/50">
+        </Text>
+        <Badge variant={statusVariant[entry.status]}>
           {statusLabel[entry.status]}
-        </span>
+        </Badge>
       </div>
-      <p className="mt-1 truncate text-sm text-black/50">{preview(entry.data)}</p>
+      <Text className="truncate text-hint" textSize="common">
+        {preview(entry.data)}
+      </Text>
     </article>
   );
 }

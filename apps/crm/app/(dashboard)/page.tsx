@@ -1,17 +1,20 @@
 import { listProjects, ProjectCard } from "@/entities/project";
 import { CreateProjectForm } from "@/features/projects";
+import { MediumHead, Text } from "@/shared/ui";
 
 export default async function DashboardPage() {
   const projects = await listProjects();
 
   return (
     <div className="grid gap-8 md:grid-cols-[1fr_320px]">
-      <section className="flex flex-col gap-4">
-        <h1 className="text-lg font-semibold">Проекты</h1>
+      <section className="flex flex-col gap-5">
+        <MediumHead tag="h1" textSize="medium-head">
+          Проекты
+        </MediumHead>
         {projects.length === 0 ? (
-          <p className="text-sm text-black/50">
+          <Text className="text-hint">
             Пока нет проектов. Создайте первый справа.
-          </p>
+          </Text>
         ) : (
           <div className="grid gap-3 sm:grid-cols-2">
             {projects.map((project) => (

@@ -1,5 +1,11 @@
 import Link from "next/link";
 import type { Project } from "@katyusha/model";
+import { Badge, SmallHead, Text, type ComponentVariant } from "@/shared/ui";
+
+const statusVariant: Record<Project["status"], ComponentVariant> = {
+  active: "accent",
+  archived: "secondary",
+};
 
 const statusLabel: Record<Project["status"], string> = {
   active: "активен",
@@ -10,17 +16,23 @@ export function ProjectCard({ project }: { project: Project }) {
   return (
     <Link
       href={`/projects/${project.id}`}
-      className="block rounded-lg border border-black/10 p-4 hover:border-black/30"
+      className="flex flex-col gap-3 border border-sub/15 p-5 transition-colors duration-200 hover:border-sub"
     >
-      <div className="flex items-center justify-between gap-2">
-        <h3 className="font-medium">{project.name}</h3>
-        <span className="text-xs text-black/50">
+      <div className="flex items-start justify-between gap-3">
+        <SmallHead tag="h3" textSize="small-head">
+          {project.name}
+        </SmallHead>
+        <Badge variant={statusVariant[project.status]}>
           {statusLabel[project.status]}
-        </span>
+        </Badge>
       </div>
-      <p className="mt-1 text-sm text-black/60">/{project.slug}</p>
+      <Text className="text-hint" textSize="common">
+        /{project.slug}
+      </Text>
       {project.domain && (
-        <p className="mt-1 text-sm text-black/40">{project.domain}</p>
+        <Text className="text-hint/70" textSize="common">
+          {project.domain}
+        </Text>
       )}
     </Link>
   );

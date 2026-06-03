@@ -2,6 +2,15 @@
 
 import { useActionState, useState } from "react";
 import {
+  Button,
+  Checkbox,
+  FieldError,
+  FieldLabel,
+  Input,
+  Select,
+  SmallHead,
+} from "@/shared/ui";
+import {
   createCollectionAction,
   type CollectionState,
 } from "../model/collection-actions";
@@ -22,6 +31,8 @@ const emptyRow: Row = {
   required: false,
   options: "",
 };
+
+const typeOptions = FIELD_TYPES.map((t) => ({ value: t, label: t }));
 
 const initial: CollectionState = {};
 
@@ -78,100 +89,88 @@ function CollectionFields({
     setRows((rs) => rs.map((r, idx) => (idx === i ? { ...r, ...p } : r)));
 
   return (
-    <form
-      action={action}
-      className="flex flex-col gap-3 rounded-lg border border-black/10 p-4"
-    >
-      <h2 className="font-medium">Новая коллекция</h2>
+    <form action={action} className="flex flex-col gap-4 border border-sub/15 p-5">
+      <SmallHead tag="h2" textSize="small-head">
+        Новая коллекция
+      </SmallHead>
 
       <input type="hidden" name="projectId" value={projectId} />
       <input type="hidden" name="fields" value={JSON.stringify(toFields(rows))} />
 
-      <input
-        name="name"
-        placeholder="Название (Работы)"
-        required
-        className="rounded border border-black/15 px-3 py-2"
-      />
-      <input
-        name="key"
-        placeholder="key (works)"
-        required
-        className="rounded border border-black/15 px-3 py-2"
-      />
+      <Input name="name" placeholder="Название (Работы)" required />
+      <Input name="key" placeholder="key (works)" required />
 
-      <div className="flex flex-col gap-2">
-        <span className="text-sm text-black/60">Поля</span>
+      <div className="flex flex-col gap-3">
+        <FieldLabel>Поля</FieldLabel>
         {rows.map((row, i) => (
-          <div key={i} className="flex flex-wrap items-center gap-2">
-            <input
-              value={row.key}
-              onChange={(e) => patch(i, { key: e.target.value })}
-              placeholder="key"
-              className="w-28 rounded border border-black/15 px-2 py-1 text-sm"
-            />
-            <input
-              value={row.label}
-              onChange={(e) => patch(i, { label: e.target.value })}
-              placeholder="подпись"
-              className="w-32 rounded border border-black/15 px-2 py-1 text-sm"
-            />
-            <select
-              value={row.type}
-              onChange={(e) =>
-                patch(i, { type: e.target.value as Row["type"] })
-              }
-              className="rounded border border-black/15 px-2 py-1 text-sm"
-            >
-              {FIELD_TYPES.map((t) => (
-                <option key={t} value={t}>
-                  {t}
-                </option>
-              ))}
-            </select>
+          <div
+            key={i}
+            className="flex flex-col gap-2 border border-sub/10 p-3"
+          >
+            <div className="flex gap-2">
+              <Input
+                value={row.key}
+                onChange={(e) => patch(i, { key: e.target.value })}
+                placeholder="key"
+                className="px-3 py-2"
+              />
+              <Input
+                value={row.label}
+                onChange={(e) => patch(i, { label: e.target.value })}
+                placeholder="подпись"
+                className="px-3 py-2"
+              />
+            </div>
+            <div className="flex items-center gap-3">
+              <Select
+                options={typeOptions}
+                value={row.type}
+                onChange={(v) => patch(i, { type: v as Row["type"] })}
+                className="flex-1"
+              />
+              <Checkbox
+                checked={row.required}
+                onChange={(e) => patch(i, { required: e.target.checked })}
+                label="обяз."
+              />
+              <Button
+                type="button"
+                variant="secondary"
+                size="sm"
+                onClick={() =>
+                  setRows((rs) => rs.filter((_, idx) => idx !== i))
+                }
+                aria-label="Удалить поле"
+              >
+                ✕
+              </Button>
+            </div>
             {row.type === "select" && (
-              <input
+              <Input
                 value={row.options}
                 onChange={(e) => patch(i, { options: e.target.value })}
                 placeholder="вариант1, вариант2"
-                className="w-40 rounded border border-black/15 px-2 py-1 text-sm"
+                className="px-3 py-2"
               />
             )}
-            <label className="flex items-center gap-1 text-sm">
-              <input
-                type="checkbox"
-                checked={row.required}
-                onChange={(e) => patch(i, { required: e.target.checked })}
-              />
-              об.
-            </label>
-            <button
-              type="button"
-              onClick={() => setRows((rs) => rs.filter((_, idx) => idx !== i))}
-              className="text-sm text-black/40 hover:text-red-600"
-            >
-              ✕
-            </button>
           </div>
         ))}
-        <button
+        <Button
           type="button"
+          variant="secondary"
+          size="sm"
+          className="self-start"
           onClick={() => setRows((rs) => [...rs, { ...emptyRow }])}
-          className="self-start text-sm text-black/60 hover:text-black"
         >
           + поле
-        </button>
+        </Button>
       </div>
 
-      {state.error && <p className="text-sm text-red-600">{state.error}</p>}
+      <FieldError message={state.error} />
 
-      <button
-        type="submit"
-        disabled={pending}
-        className="rounded bg-black px-3 py-2 text-white disabled:opacity-50"
-      >
+      <Button type="submit" variant="classic" disabled={pending}>
         {pending ? "Создаём…" : "Создать коллекцию"}
-      </button>
+      </Button>
     </form>
   );
 }

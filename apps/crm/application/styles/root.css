@@ -1,15 +1,12 @@
-@import "tailwindcss";
+/* Токены, reset и утилиты приходят из @katyusha/ui/styles (дизайн-система).
+   Здесь — только CRM-специфика: белый фон админки вместо off-white из дизайн-системы. */
 
 :root {
   --primary-color: #ffffff;
-  --sub-color: #000000;
-  --hint-color: #6e6e6e;
-  --accent-color: #ac8d74;
 }
 
-@theme inline {
-  --color-primary: var(--primary-color);
-  --color-sub: var(--sub-color);
-  --color-accent: var(--accent-color);
-  --color-hint: var(--hint-color);
+body {
+  background-color: var(--primary-color);
+  color: var(--sub-color);
+  min-height: 100vh;
 }

@@ -1,6 +1,13 @@
 "use client";
 
 import { useActionState } from "react";
+import {
+  Button,
+  Field,
+  FieldError,
+  FieldLabel,
+  Input,
+} from "@/shared/ui";
 import { loginAction, type LoginState } from "../model/login-action";
 
 const initial: LoginState = {};
@@ -9,38 +16,36 @@ export function LoginForm() {
   const [state, action, pending] = useActionState(loginAction, initial);
 
   return (
-    <form action={action} className="flex w-full max-w-sm flex-col gap-3">
-      <label className="flex flex-col gap-1 text-sm">
-        Email
-        <input
+    <form action={action} className="flex w-full max-w-sm flex-col gap-5">
+      <Field>
+        <FieldLabel htmlFor="email">Email</FieldLabel>
+        <Input
+          id="email"
           name="email"
           type="email"
           autoComplete="email"
           required
-          className="rounded border border-black/15 px-3 py-2"
+          error={Boolean(state.error)}
         />
-      </label>
+      </Field>
 
-      <label className="flex flex-col gap-1 text-sm">
-        Пароль
-        <input
+      <Field>
+        <FieldLabel htmlFor="password">Пароль</FieldLabel>
+        <Input
+          id="password"
           name="password"
           type="password"
           autoComplete="current-password"
           required
-          className="rounded border border-black/15 px-3 py-2"
+          error={Boolean(state.error)}
         />
-      </label>
+      </Field>
 
-      {state.error && <p className="text-sm text-red-600">{state.error}</p>}
+      <FieldError message={state.error} />
 
-      <button
-        type="submit"
-        disabled={pending}
-        className="rounded bg-black px-3 py-2 text-white disabled:opacity-50"
-      >
+      <Button type="submit" variant="classic" disabled={pending}>
         {pending ? "Входим…" : "Войти"}
-      </button>
+      </Button>
     </form>
   );
 }

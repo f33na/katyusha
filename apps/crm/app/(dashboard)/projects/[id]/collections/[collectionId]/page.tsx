@@ -2,6 +2,7 @@ import Link from "next/link";
 import { getCollection } from "@/entities/collection";
 import { listEntries, EntryCard } from "@/entities/entry";
 import { EntryForm, DeleteEntryButton } from "@/features/entries";
+import { MediumHead, SmallHead, Text } from "@/shared/ui";
 
 export default async function CollectionPage({
   params,
@@ -16,26 +17,28 @@ export default async function CollectionPage({
 
   return (
     <div className="flex flex-col gap-6">
-      <div>
+      <div className="flex flex-col gap-2">
         <Link
           href={`/projects/${id}`}
-          className="text-sm text-black/50 hover:text-black"
+          className="text-hint underline-hovered-text self-start text-common"
         >
           ← {collection.name}
         </Link>
-        <h1 className="mt-1 text-lg font-semibold">
+        <MediumHead tag="h1" textSize="medium-head">
           Записи · {collection.name}
-        </h1>
-        <p className="text-sm text-black/50">
+        </MediumHead>
+        <Text className="text-hint">
           {collection.fields.map((f) => f.key).join(", ")}
-        </p>
+        </Text>
       </div>
 
       <div className="grid gap-8 md:grid-cols-[1fr_360px]">
-        <section className="flex flex-col gap-3">
-          <h2 className="font-medium">Записи</h2>
+        <section className="flex flex-col gap-4">
+          <SmallHead tag="h2" textSize="small-head">
+            Записи
+          </SmallHead>
           {entries.length === 0 ? (
-            <p className="text-sm text-black/50">Пока нет записей.</p>
+            <Text className="text-hint">Пока нет записей.</Text>
           ) : (
             <div className="grid gap-3">
               {entries.map((entry) => (

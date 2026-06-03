@@ -1,11 +1,27 @@
 "use client";
 
 import { useActionState, useState } from "react";
-import type { FieldDef } from "@katyusha/model";
+import type { EntryStatus, FieldDef } from "@katyusha/model";
 import { uploadMedia } from "@/entities/media";
+import {
+  Button,
+  Checkbox,
+  Field,
+  FieldError,
+  FieldLabel,
+  Input,
+  Select,
+  SmallHead,
+  Textarea,
+} from "@/shared/ui";
 import { createEntryAction, type EntryState } from "../model/entry-actions";
 
 const initial: EntryState = {};
+
+const statusOptions = [
+  { value: "draft", label: "черновик" },
+  { value: "published", label: "опубликовать" },
+];
 
 /** Загрузка изображения: файл → backend → URL в data. */
 function ImageField({
@@ -41,26 +57,25 @@ function ImageField({
           accept="image/*"
           disabled={busy}
           onChange={(e) => handleFile(e.target.files?.[0])}
-          className="text-sm"
+          className="text-common text-hint file:mr-3 file:cursor-pointer file:border file:border-sub/30 file:bg-transparent file:px-3 file:py-1.5 file:text-sub"
         />
-        {busy && <span className="text-xs text-black/50">Загрузка…</span>}
+        {busy && <span className="text-common text-hint">Загрузка…</span>}
       </div>
-      <input
+      <Input
         type="url"
         value={url}
         placeholder="или вставьте URL изображения"
         onChange={(e) => onChange(e.target.value)}
-        className="rounded border border-black/15 px-3 py-2 text-sm"
       />
       {url && (
         // eslint-disable-next-line @next/next/no-img-element
         <img
           src={url}
           alt="превью"
-          className="h-24 w-auto rounded border border-black/10 object-cover"
+          className="h-24 w-auto border border-sub/15 object-cover"
         />
       )}
-      {error && <span className="text-xs text-red-600">{error}</span>}
+      <FieldError message={error ?? undefined} />
     </div>
   );
 }
@@ -81,68 +96,56 @@ function FieldInput({
   value: unknown;
   onChange: (v: unknown) => void;
 }) {
-  const base = "rounded border border-black/15 px-3 py-2";
-
   switch (field.type) {
     case "image":
       return <ImageField value={value} onChange={onChange} />;
     case "boolean":
       return (
-        <input
-          type="checkbox"
+        <Checkbox
           checked={Boolean(value)}
           onChange={(e) => onChange(e.target.checked)}
+          label="да"
         />
       );
     case "richtext":
       return (
-        <textarea
+        <Textarea
           value={String(value ?? "")}
           onChange={(e) => onChange(e.target.value)}
           rows={3}
-          className={base}
         />
       );
     case "number":
       return (
-        <input
+        <Input
           type="number"
           value={value === undefined ? "" : String(value)}
           onChange={(e) => onChange(e.target.value)}
-          className={base}
         />
       );
     case "date":
       return (
-        <input
+        <Input
           type="date"
           value={String(value ?? "")}
           onChange={(e) => onChange(e.target.value)}
-          className={base}
         />
       );
     case "select":
       return (
-        <select
+        <Select
+          options={(field.options ?? []).map((o) => ({ value: o, label: o }))}
           value={String(value ?? "")}
-          onChange={(e) => onChange(e.target.value)}
-          className={base}
-        >
-          <option value="">—</option>
-          {(field.options ?? []).map((o) => (
-            <option key={o} value={o}>
-              {o}
-            </option>
-          ))}
-        </select>
+          onChange={(v) => onChange(v)}
+          placeholder="—"
+        />
       );
     default:
       return (
-        <input
+        <Input
           type="text"
           value={String(value ?? "")}
           onChange={(e) => onChange(e.target.value)}
-          className={base}
         />
       );
   }
@@ -181,61 +184,56 @@ function EntryFields({
   pending: boolean;
 }) {
   const [values, setValues] = useState<Record<string, unknown>>({});
+  const [status, setStatus] = useState<EntryStatus>("draft");
 
   const data = Object.fromEntries(
     fields.map((f) => [f.key, coerce(f, values[f.key])]),
   );
 
   return (
-    <form
-      action={action}
-      className="flex flex-col gap-3 rounded-lg border border-black/10 p-4"
-    >
-      <h2 className="font-medium">Новая запись</h2>
+    <form action={action} className="flex flex-col gap-4 border border-sub/15 p-5">
+      <SmallHead tag="h2" textSize="small-head">
+        Новая запись
+      </SmallHead>
 
       <input type="hidden" name="projectId" value={projectId} />
       <input type="hidden" name="collectionId" value={collectionId} />
       <input type="hidden" name="data" value={JSON.stringify(data)} />
+      <input type="hidden" name="status" value={status} />
 
       {fields.map((field) => (
-        <label key={field.key} className="flex flex-col gap-1 text-sm">
-          <span>
+        <Field key={field.key}>
+          <FieldLabel>
             {field.label}
-            {field.required && <span className="text-red-600"> *</span>}
-          </span>
+            {field.required && <span className="text-red-500"> *</span>}
+          </FieldLabel>
           <FieldInput
             field={field}
             value={values[field.key]}
             onChange={(v) => setValues((s) => ({ ...s, [field.key]: v }))}
           />
-        </label>
+        </Field>
       ))}
 
       <div className="flex gap-2">
-        <input
+        <Input
           name="slug"
           placeholder="slug (опционально)"
-          className="flex-1 rounded border border-black/15 px-3 py-2 text-sm"
+          className="flex-1"
         />
-        <select
-          name="status"
-          defaultValue="draft"
-          className="rounded border border-black/15 px-3 py-2 text-sm"
-        >
-          <option value="draft">черновик</option>
-          <option value="published">опубликовать</option>
-        </select>
+        <Select
+          options={statusOptions}
+          value={status}
+          onChange={(v) => setStatus(v as EntryStatus)}
+          className="w-44"
+        />
       </div>
 
-      {state.error && <p className="text-sm text-red-600">{state.error}</p>}
+      <FieldError message={state.error} />
 
-      <button
-        type="submit"
-        disabled={pending}
-        className="rounded bg-black px-3 py-2 text-white disabled:opacity-50"
-      >
+      <Button type="submit" variant="classic" disabled={pending}>
         {pending ? "Сохраняем…" : "Создать запись"}
-      </button>
+      </Button>
     </form>
   );
 }
