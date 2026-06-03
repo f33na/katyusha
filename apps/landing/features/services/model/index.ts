@@ -1,36 +1,20 @@
-import type { Direction, DirectionSlug } from "@/entities/direction";
-import type { Service } from "@/entities/service";
+import type { DirectionSlug } from "@/entities/direction";
 import { getDirections, getServices } from "../api/content";
+import { buildDirectionMap, type DirectionBundle, type DirectionMap } from "./direction-map";
 
 export { designDirection, designServices } from "./design";
 export { developmentDirection, developmentServices } from "./development";
 export { getDirections, getServices } from "../api/content";
-
-export type DirectionBundle = { direction: Direction; services: Service[] };
-export type DirectionMap = Record<string, DirectionBundle>;
-
-/** Группирует услуги по направлениям в порядке `directions`. */
-export const buildDirectionMap = (
-    directions: Direction[],
-    services: Service[],
-): DirectionMap =>
-    Object.fromEntries(
-        directions.map((direction) => [
-            direction.slug,
-            {
-                direction,
-                services: services.filter(
-                    (s) => s.directionSlug === direction.slug,
-                ),
-            },
-        ]),
-    );
+export { buildDirectionMap } from "./direction-map";
+export type { DirectionBundle, DirectionMap } from "./direction-map";
 
 /** Все направления (CRM или статический фолбэк). */
-export const getAllDirections = (): Promise<Direction[]> => getDirections();
+export const getAllDirections = (): Promise<DirectionBundle["direction"][]> =>
+    getDirections();
 
 /** Все услуги (CRM или статический фолбэк). */
-export const getAllServices = (): Promise<Service[]> => getServices();
+export const getAllServices = (): Promise<DirectionBundle["services"]> =>
+    getServices();
 
 /** Направления + услуги, сгруппированные в `DirectionMap`. */
 export const getDirectionMap = async (): Promise<DirectionMap> => {

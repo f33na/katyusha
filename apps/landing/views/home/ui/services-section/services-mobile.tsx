@@ -2,11 +2,9 @@
 
 import { useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import {
-    ServicesCounter,
-    ServicesList,
-    type DirectionMap,
-} from "@/features/services";
+import { ServicesCounter } from "@/features/services/ui/services-counter";
+import { ServicesList } from "@/features/services/ui/services-list";
+import type { DirectionMap } from "@/features/services/model/direction-map";
 import type { Direction, DirectionSlug } from "@/entities/direction";
 import {
     MotionExtraLargeHead,

@@ -24,7 +24,7 @@ import {
 import type { Direction, DirectionSlug } from "@/entities/direction";
 import type { Service } from "@/entities/service";
 import { BigText, cn, LargeHead, SmallHead, Text } from "@/shared/ui";
-import { buildDirectionMap } from "../model";
+import { buildDirectionMap } from "../model/direction-map";
 import { ServicesCounter } from "./services-counter";
 import { ServiceCost } from "./service-cost";
 
