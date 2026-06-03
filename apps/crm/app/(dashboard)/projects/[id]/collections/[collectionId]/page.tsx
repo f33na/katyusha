@@ -1,8 +1,10 @@
 import Link from "next/link";
+import { getMyAccess } from "@/entities/project";
 import { getCollection } from "@/entities/collection";
 import { listEntries, EntryCard } from "@/entities/entry";
 import { EntryForm, DeleteEntryButton } from "@/features/entries";
-import { MediumHead, SmallHead, Text } from "@/shared/ui";
+import { canEdit } from "@/shared/lib/permissions";
+import { Badge, MediumHead, SmallHead, Text } from "@/shared/ui";
 
 export default async function CollectionPage({
   params,
@@ -10,10 +12,13 @@ export default async function CollectionPage({
   params: Promise<{ id: string; collectionId: string }>;
 }) {
   const { id, collectionId } = await params;
-  const [collection, entries] = await Promise.all([
+  const [collection, entries, access] = await Promise.all([
     getCollection(collectionId),
     listEntries(collectionId),
+    getMyAccess(id),
   ]);
+
+  const editable = canEdit(access.role);
 
   return (
     <div className="flex flex-col gap-6">
@@ -24,9 +29,12 @@ export default async function CollectionPage({
         >
           ← {collection.name}
         </Link>
-        <MediumHead tag="h1" textSize="medium-head">
-          Записи · {collection.name}
-        </MediumHead>
+        <div className="flex items-center gap-3">
+          <MediumHead tag="h1" textSize="medium-head">
+            Записи · {collection.name}
+          </MediumHead>
+          {!editable && <Badge variant="secondary">только чтение</Badge>}
+        </div>
         <Text className="text-hint">
           {collection.fields.map((f) => f.key).join(", ")}
         </Text>
@@ -46,24 +54,28 @@ export default async function CollectionPage({
                   <div className="flex-1">
                     <EntryCard entry={entry} />
                   </div>
-                  <DeleteEntryButton
-                    id={entry.id}
-                    collectionId={collectionId}
-                    projectId={id}
-                  />
+                  {editable && (
+                    <DeleteEntryButton
+                      id={entry.id}
+                      collectionId={collectionId}
+                      projectId={id}
+                    />
+                  )}
                 </div>
               ))}
             </div>
           )}
         </section>
 
-        <aside>
-          <EntryForm
-            projectId={id}
-            collectionId={collectionId}
-            fields={collection.fields}
-          />
-        </aside>
+        {editable && (
+          <aside>
+            <EntryForm
+              projectId={id}
+              collectionId={collectionId}
+              fields={collection.fields}
+            />
+          </aside>
+        )}
       </div>
     </div>
   );

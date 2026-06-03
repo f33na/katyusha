@@ -1,8 +1,14 @@
 import Link from "next/link";
-import { getProject } from "@/entities/project";
+import {
+  getProject,
+  getMyAccess,
+  listMembers,
+} from "@/entities/project";
 import { listCollections, CollectionCard } from "@/entities/collection";
 import { CreateCollectionForm, DeleteCollectionButton } from "@/features/collections";
-import { MediumHead, SmallHead, Text } from "@/shared/ui";
+import { AddMemberForm, MemberRow } from "@/features/members";
+import { canEdit, canManageMembers } from "@/shared/lib/permissions";
+import { Badge, MediumHead, SmallHead, Text } from "@/shared/ui";
 
 export default async function ProjectPage({
   params,
@@ -10,13 +16,18 @@ export default async function ProjectPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  const [project, collections] = await Promise.all([
+  const [project, collections, access, members] = await Promise.all([
     getProject(id),
     listCollections(id),
+    getMyAccess(id),
+    listMembers(id),
   ]);
 
+  const editable = canEdit(access.role);
+  const owner = canManageMembers(access.role);
+
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-8">
       <div className="flex flex-col gap-2">
         <Link
           href="/"
@@ -24,9 +35,12 @@ export default async function ProjectPage({
         >
           ← Проекты
         </Link>
-        <MediumHead tag="h1" textSize="medium-head">
-          {project.name}
-        </MediumHead>
+        <div className="flex items-center gap-3">
+          <MediumHead tag="h1" textSize="medium-head">
+            {project.name}
+          </MediumHead>
+          {!editable && <Badge variant="secondary">только чтение</Badge>}
+        </div>
         <Text className="text-hint">/{project.slug}</Text>
       </div>
 
@@ -37,7 +51,9 @@ export default async function ProjectPage({
           </SmallHead>
           {collections.length === 0 ? (
             <Text className="text-hint">
-              Пока нет коллекций. Создайте первую справа.
+              {editable
+                ? "Пока нет коллекций. Создайте первую справа."
+                : "Пока нет коллекций."}
             </Text>
           ) : (
             <div className="grid gap-3">
@@ -46,16 +62,44 @@ export default async function ProjectPage({
                   <div className="flex-1">
                     <CollectionCard projectId={id} collection={collection} />
                   </div>
-                  <DeleteCollectionButton id={collection.id} projectId={id} />
+                  {editable && (
+                    <DeleteCollectionButton id={collection.id} projectId={id} />
+                  )}
                 </div>
               ))}
             </div>
           )}
         </section>
 
-        <aside>
-          <CreateCollectionForm projectId={id} />
-        </aside>
+        {editable && (
+          <aside>
+            <CreateCollectionForm projectId={id} />
+          </aside>
+        )}
+      </div>
+
+      <div className="grid gap-8 md:grid-cols-[1fr_360px]">
+        <section className="flex flex-col gap-4">
+          <SmallHead tag="h2" textSize="small-head">
+            Участники
+          </SmallHead>
+          <div className="flex flex-col gap-3">
+            {members.map((member) => (
+              <MemberRow
+                key={member.id}
+                projectId={id}
+                member={member}
+                canManage={owner}
+              />
+            ))}
+          </div>
+        </section>
+
+        {owner && (
+          <aside>
+            <AddMemberForm projectId={id} />
+          </aside>
+        )}
       </div>
     </div>
   );
