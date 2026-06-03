@@ -11,6 +11,7 @@ import { ProjectsModule } from './projects/projects.module';
 import { CollectionsModule } from './collections/collections.module';
 import { EntriesModule } from './entries/entries.module';
 import { PublicModule } from './public/public.module';
+import { MediaModule } from './media/media.module';
 
 @Module({
   imports: [
@@ -26,6 +27,7 @@ import { PublicModule } from './public/public.module';
     CollectionsModule,
     EntriesModule,
     PublicModule,
+    MediaModule,
   ],
   controllers: [AppController],
   providers: [AppService],
