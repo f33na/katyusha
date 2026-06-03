@@ -8,7 +8,8 @@ export type FieldType =
   | "date"
   | "image"
   | "select"
-  | "reference";
+  | "reference"
+  | "group";
 
 export type FieldDef = {
   key: string;
@@ -20,6 +21,12 @@ export type FieldDef = {
   options?: string[];
   /** Ключ целевой коллекции для type: "reference". */
   refCollectionKey?: string;
+  /**
+   * Под-поля для type: "group". Значение — объект по этим под-полям
+   * (или массив таких объектов при multiple: true). Например услуга:
+   * subs (group, multiple) c под-полями title + cost.
+   */
+  fields?: FieldDef[];
 };
 
 export type Collection = {
