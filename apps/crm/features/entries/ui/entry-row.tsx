@@ -2,7 +2,9 @@
 
 import { useState } from "react";
 import type { Entry, FieldDef } from "@katyusha/model";
-import { EntryCard } from "@/entities/entry";
+// Leaf-импорт минуя барель @/entities/entry: барель реэкспортит server-only
+// entries-api (getToken → next/headers), что ломает клиентский бандл.
+import { EntryCard } from "@/entities/entry/ui/entry-card";
 import { Button } from "@/shared/ui";
 import { DeleteEntryButton } from "./delete-entry-button";
 import { EntryForm } from "./entry-form";
