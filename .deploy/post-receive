@@ -1,0 +1,83 @@
+#!/bin/bash
+set -euo pipefail
+export PATH="/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:$PATH"
+
+APP_DIR="/var/www/katyusha"
+GIT_DIR="/root/repos/katyusha.git"
+BRANCH=main
+
+BROOT="$APP_DIR/apps/backend"
+CROOT="$APP_DIR/apps/crm"
+LROOT="$APP_DIR/apps/landing"
+CSA="$CROOT/.next/standalone/apps/crm"
+LSA="$LROOT/.next/standalone/apps/landing"
+
+# Публичные/сборочные константы (baked в Next-бандлы на этапе build).
+export NEXT_PUBLIC_API_URL="https://api.katyusha.team/api"
+export CONTENT_API_URL="http://127.0.0.1:3000/api"
+export CONTENT_PROJECT="katyusha"
+
+echo "==> [hook] checkout $BRANCH -> $APP_DIR"
+mkdir -p "$APP_DIR"
+git --work-tree="$APP_DIR" --git-dir="$GIT_DIR" checkout -f "$BRANCH"
+cd "$APP_DIR"
+
+# ВАЖНО: НЕ ставить NODE_ENV=production до npm ci — иначе npm пропустит
+# devDependencies (tailwind, tsx, nest-cli) и сборка/seed упадут.
+echo "==> [hook] npm ci (workspaces, with dev deps)"
+npm ci --no-audit --no-fund --include=dev
+
+# ---------- BACKEND (NestJS, :3000) ----------
+echo "==> [hook] build @katyusha/backend"
+npx --yes turbo run build --filter=@katyusha/backend
+
+echo "==> [hook] (re)start katyusha-backend on :3000"
+cd "$BROOT"
+pm2 delete katyusha-backend >/dev/null 2>&1 || true
+# .env читается ConfigModule относительно cwd (=$BROOT): DB/JWT/NODE_ENV/synchronize.
+pm2 start dist/main.js --name katyusha-backend --cwd "$BROOT" --update-env
+
+echo "==> [hook] wait for backend health"
+for i in $(seq 1 30); do
+  if curl -fsS http://127.0.0.1:3000/api/health >/dev/null 2>&1; then
+    echo "    backend healthy"; break
+  fi
+  sleep 1
+  [ "$i" = "30" ] && echo "    WARN: backend health timeout"
+done
+
+# ---------- CRM (Next standalone, :3001) ----------
+echo "==> [hook] build @katyusha/crm"
+cd "$APP_DIR"
+npx --yes turbo run build --filter=@katyusha/crm
+echo "==> [hook] assemble crm standalone (static)"
+rm -rf "$CSA/.next/static"
+mkdir -p "$CSA/.next"
+cp -r "$CROOT/.next/static" "$CSA/.next/static"
+[ -d "$CROOT/public" ] && cp -r "$CROOT/public" "$CSA/public" || true
+echo "==> [hook] (re)start katyusha-crm on :3001"
+cd "$CSA"
+pm2 delete katyusha-crm >/dev/null 2>&1 || true
+PORT=3001 HOSTNAME=127.0.0.1 NODE_ENV=production pm2 start server.js --name katyusha-crm --update-env
+
+# ---------- LANDING (Next standalone, :3002) ----------
+echo "==> [hook] build @katyusha/landing"
+cd "$APP_DIR"
+npx --yes turbo run build --filter=@katyusha/landing
+echo "==> [hook] assemble landing standalone (static + public)"
+rm -rf "$LSA/.next/static" "$LSA/public"
+mkdir -p "$LSA/.next"
+cp -r "$LROOT/.next/static" "$LSA/.next/static"
+[ -d "$LROOT/public" ] && cp -r "$LROOT/public" "$LSA/public" || true
+echo "==> [hook] (re)start katyusha-landing on :3002"
+cd "$LSA"
+pm2 delete katyusha-landing >/dev/null 2>&1 || true
+# Runtime-переменные лендинга (MAR_*, CONTENT_*) в окружение standalone-процесса.
+set -a
+[ -f "$LROOT/.env" ] && . "$LROOT/.env"
+[ -f "$LROOT/.env.production" ] && . "$LROOT/.env.production"
+set +a
+PORT=3002 HOSTNAME=127.0.0.1 NODE_ENV=production pm2 start server.js --name katyusha-landing --update-env
+
+pm2 save --force
+echo "==> [hook] done (backend:3000 crm:3001 landing:3002)"

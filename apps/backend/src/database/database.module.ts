@@ -13,7 +13,12 @@ import { TypeOrmModule } from '@nestjs/typeorm';
         password: config.get<string>('DB_PASSWORD', 'postgres'),
         database: config.get<string>('DB_DATABASE', 'katyusha'),
         entities: [__dirname + '/../**/*.entity{.ts,.js}'],
-        synchronize: config.get<string>('NODE_ENV') !== 'production',
+        // По умолчанию synchronize включён вне production. Флаг DB_SYNCHRONIZE
+        // позволяет явно управлять им в production (миграций в проекте нет).
+        synchronize:
+          config.get<string>('DB_SYNCHRONIZE') !== undefined
+            ? config.get<string>('DB_SYNCHRONIZE') === 'true'
+            : config.get<string>('NODE_ENV') !== 'production',
         autoLoadEntities: true,
       }),
       inject: [ConfigService],
