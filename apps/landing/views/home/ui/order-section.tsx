@@ -1,52 +1,51 @@
+import Image from "next/image";
+import Link from "next/link";
 import {
     MotionExtraLargeHead,
-    MotionSmallHead,
-    SectionContainer,
     SectionWithoutContainer,
     textInViewAnimation,
 } from "@/shared/ui";
-import Image from "next/image";
-import Link from "next/link";
 
 export const OrderSection = () => {
     return (
-        <SectionWithoutContainer className="aspect-2453/1853">
-            <Image
-                src="/images/katyusha-book.webp"
-                alt="Katyusha Order"
-                priority
-                width={2453}
-                height={1653}
-                className="-translate-x-[15.5%] scale-120 absolute"
-            />
-            <SectionContainer className="flex-row items-end justify-between">
+        <SectionWithoutContainer className="mx-auto max-w-480 flex-col lg:flex-row lg:items-center">
+            {/* Книга уходит за левый край; текст стоит рядом и на неё не заезжает */}
+            <div className="min-w-0 overflow-hidden lg:basis-[60%]">
+                <Image
+                    src="/images/katyusha-book.webp"
+                    alt="Раскрытая чёрная книга с надписью katyusha"
+                    priority
+                    width={2453}
+                    height={1653}
+                    sizes="(min-width: 1024px) 75vw, 120vw"
+                    className="w-[120%] max-w-none -translate-x-[15%]"
+                />
+            </div>
+            <div className="flex min-w-0 flex-col gap-6 px-3 sm:gap-10 sm:px-12.5 lg:basis-[40%] lg:pl-0">
                 <MotionExtraLargeHead
                     tag="h2"
-                    className="blend-text bottom-0"
+                    textSize={undefined}
+                    className="text-balance text-[clamp(32px,3.9vw,75px)]"
                     {...textInViewAnimation}
                 >
-                    НАЧНЕМ РАБОТУ
-                    <br />
-                    НАД ВАШИМ
-                    <br />
-                    ПРОЕКТОМ
+                    НАЧНЕМ РАБОТУ НАД ВАШИМ ПРОЕКТОМ
                 </MotionExtraLargeHead>
                 <Link
                     href="/order"
                     target="_blank"
                     rel="opener"
                     id="order"
-                    className="z-10"
+                    className="group flex items-center justify-between gap-4 border-2 border-sub bg-sub px-5 py-4 text-mb-big text-primary transition-colors duration-300 hover:bg-primary hover:text-sub sm:px-8 sm:py-6 sm:text-small-head"
                 >
-                    <MotionSmallHead
-                        className="hover:underline"
-                        {...textInViewAnimation}
+                    ЗАКАЗАТЬ ДИЗАЙН
+                    <span
+                        aria-hidden
+                        className="transition-transform duration-300 motion-safe:group-hover:translate-x-2"
                     >
-                        ЗАКАЗАТЬ ДИЗАЙН
-                    </MotionSmallHead>
+                        →
+                    </span>
                 </Link>
-            </SectionContainer>
+            </div>
         </SectionWithoutContainer>
     );
 };
-
