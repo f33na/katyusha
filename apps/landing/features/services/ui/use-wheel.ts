@@ -13,8 +13,10 @@ const ROW = 76;
 /** Угол между соседними строками, град. */
 const STEP_DEG = 18;
 const RADIUS = ROW / Math.sin((STEP_DEG * Math.PI) / 180);
-// Медленный дрейф: успеваешь дочитать строку, пока она в центре.
-const IDLE_ROWS_PER_SEC = 0.22;
+// Барабан стоит на строке, а не ползёт: так её успевают прочитать.
+const REST_SEC = 2.8;
+/** Ниже этой скорости инерция кончилась — доводим до строки. */
+const SETTLED_SPIN = 0.4;
 const SPIN_DECAY = 5;
 const SCROLL_BOOST = 0.004;
 const SWITCH_IMPULSE = 14;
@@ -30,6 +32,7 @@ export const useWheel = (size: number) => {
     const itemRefs = useRef<(HTMLLIElement | null)[]>([]);
     const pos = useRef(0);
     const spin = useRef(0);
+    const rested = useRef(0);
     const target = useRef<number | null>(null);
     const paused = useRef(false);
     const drag = useRef<{ y: number; pos: number } | null>(null);
@@ -43,17 +46,31 @@ export const useWheel = (size: number) => {
         if (!rootRef.current || rootRef.current.offsetParent === null) return;
         const dt = Math.min(delta, 64) / 1000;
 
+        const free = !drag.current && !reduce;
+        if (free) {
+            spin.current += scrollVelocity.get() * dt * SCROLL_BOOST;
+            spin.current *= Math.exp(-SPIN_DECAY * dt);
+        }
+
         if (target.current !== null) {
+            rested.current = 0;
             const rest = target.current - pos.current;
-            pos.current += reduce ? rest : rest * Math.min(1, dt * 10);
+            pos.current += reduce ? rest : rest * Math.min(1, dt * 7);
             if (Math.abs(target.current - pos.current) < 0.005) {
                 pos.current = target.current;
                 target.current = null;
             }
-        } else if (!drag.current && !paused.current && !reduce) {
-            spin.current += scrollVelocity.get() * dt * SCROLL_BOOST;
-            spin.current *= Math.exp(-SPIN_DECAY * dt);
-            pos.current += (IDLE_ROWS_PER_SEC + spin.current) * dt;
+        } else if (free && Math.abs(spin.current) > SETTLED_SPIN) {
+            rested.current = 0;
+            pos.current += spin.current * dt;
+        } else if (!drag.current) {
+            const nearest = Math.round(pos.current);
+            if (Math.abs(nearest - pos.current) > 0.005) {
+                target.current = nearest;
+            } else if (!paused.current && !reduce) {
+                rested.current += dt;
+                if (rested.current > REST_SEC) target.current = nearest + 1;
+            }
         }
 
         for (let i = 0; i < size; i++) {

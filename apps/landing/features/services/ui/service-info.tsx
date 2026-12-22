@@ -65,7 +65,10 @@ export const ServiceInfo = ({
                 {direction.label}
             </SmallHead>
             <button
-                onClick={() => onClose()}
+                type="button"
+                // Фокус уходит в карточку: барабан под ней выключен (inert).
+                autoFocus
+                onClick={onClose}
                 aria-label="Закрыть"
                 className="text-hint transition-all duration-300 hover:text-sub hover:rotate-90 text-mb-medium-head sm:text-medium-head leading-none"
             >

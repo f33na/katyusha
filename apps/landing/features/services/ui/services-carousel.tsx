@@ -43,7 +43,7 @@ export const ServicesCarousel = ({
         <MotionConfig reducedMotion="user">
             <div
                 onKeyDown={(e) => e.key === "Escape" && setSelected(null)}
-                className="relative grid h-140 grid-cols-[minmax(0,2fr)_minmax(0,5fr)] gap-8 lg:gap-16"
+                className="relative grid h-[clamp(560px,82vh,720px)] grid-cols-[minmax(0,2fr)_minmax(0,5fr)] gap-8 lg:gap-16"
             >
                 <div className="flex min-w-0 flex-col justify-between gap-6">
                     <div className="flex flex-wrap gap-x-6 gap-y-2">
