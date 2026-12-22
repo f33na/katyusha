@@ -17,7 +17,7 @@ const HERO_SOURCES: HeroVideoSource[] = [
 
 export const HeroSection = () => {
     return (
-        <SectionWithoutContainer asScreen id="hero" className="relative">
+        <SectionWithoutContainer asScreen id="hero" className="relative min-h-svh">
             <HeroVideo sources={HERO_SOURCES} poster="/video/hero-poster.jpg" className="absolute" />
             <SectionContainer className="justify-end">
                 <MotionLargeHead
