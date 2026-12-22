@@ -1,23 +1,13 @@
-import { Metadata } from "next";
+import type { Metadata } from "next";
+import { buildPageMetadata } from "@/shared/lib/seo";
 
-export const designMetadata: Metadata = {
-    title: "Дизайн",
+export const designMetadata: Metadata = buildPageMetadata({
+    path: "/directions/design",
+    title: "Веб-дизайн, 2D-графика, брендинг и VFX под ключ",
     description:
-        "Дизайн-направление студии Katyusha: веб-дизайн (UX/UI), 2D-графика, " +
-        "айдентика и брендинг, леттеринг, VFX, цветокоррекция, саунд-дизайн. " +
-        "Визуал, движение, цифровая среда.",
-    alternates: {
-        canonical: "/directions/design",
-    },
-    openGraph: {
-        title: "Дизайн | Katyusha",
-        description:
-            "Веб-дизайн, 2D-графика, VFX, айдентика и брендинг от студии Katyusha.",
-        url: "/directions/design",
-    },
-    twitter: {
-        title: "Дизайн | Katyusha",
-        description:
-            "Веб-дизайн, 2D-графика, VFX, айдентика и брендинг от студии Katyusha.",
-    },
-};
+        "Дизайн от студии Katyusha: UX/UI и веб-дизайн, графика для соцсетей, обложки, айдентика, леттеринг, VFX и цветокоррекция. Цены от 50 $, работаем онлайн.",
+    socialTitle: "Дизайн",
+    socialDescription:
+        "Веб-дизайн, 2D-графика, айдентика, леттеринг и VFX от студии Katyusha.",
+    keywords: ["веб-дизайн", "UX/UI дизайн", "айдентика", "брендинг", "леттеринг", "VFX", "дизайн обложек"],
+});

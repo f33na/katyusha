@@ -1,11 +1,14 @@
-import { ImageResponse } from "next/og";
-import { ogImageContent } from "@/shared/lib/og/og-image-content";
+import { renderOgImage } from "@/shared/lib/og";
+import { OG_CONTENT_TYPE, OG_SIZE } from "@/shared/lib/og";
 
-export const runtime = "edge";
-export const alt = "Katyusha — Design & Development Studio";
-export const size = { width: 1200, height: 630 };
-export const contentType = "image/png";
+export const alt = "Katyusha — студия веб-дизайна и разработки из Магнитогорска";
+export const size = OG_SIZE;
+export const contentType = OG_CONTENT_TYPE;
 
 export default function OgImage() {
-    return new ImageResponse(ogImageContent(), { ...size });
+    return renderOgImage({
+        eyebrow: "студия",
+        title: "Katyusha",
+        subtitle: "Сайты, айдентика, VFX, CRM и Telegram-боты",
+    });
 }

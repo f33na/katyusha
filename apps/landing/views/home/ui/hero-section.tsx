@@ -18,7 +18,12 @@ const HERO_SOURCES: HeroVideoSource[] = [
 export const HeroSection = () => {
     return (
         <SectionWithoutContainer asScreen id="hero" className="relative">
-            <HeroVideo sources={HERO_SOURCES} poster="/video/hero-poster.jpg" className="absolute" />
+            <HeroVideo
+                sources={HERO_SOURCES}
+                poster="/video/hero-poster.jpg"
+                label="Кадр из видео-эдита студии Katyusha: парень в куртке на улице, плёночный VHS-эффект"
+                className="absolute"
+            />
             <SectionContainer className="justify-end">
                 <MotionLargeHead
                     className="blend-text flex pb-3"

@@ -1,32 +1,19 @@
-import { ImageResponse } from "next/og";
+import { renderIcon } from "@/shared/lib/og";
 
-export const size = {
-    width: 32,
-    height: 32,
-};
-export const contentType = "image/png";
+// One route, three sizes: /icon/32 for the tab, /icon/192 and /icon/512 for the
+// manifest and the logo in the structured data.
+const SIZES = [32, 192, 512] as const;
 
-export default function Icon() {
-    return new ImageResponse(
-        (
-            <div
-                style={{
-                    fontSize: 24,
-                    background: "white",
-                    width: "100%",
-                    height: "100%",
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    color: "black",
-                }}
-            >
-                k
-            </div>
-        ),
-        {
-            ...size,
-        }
-    );
+export function generateImageMetadata() {
+    return SIZES.map((size) => ({
+        id: String(size),
+        size: { width: size, height: size },
+        contentType: "image/png",
+    }));
 }
 
+type Props = { id: Promise<string> };
+
+export default async function Icon({ id }: Props) {
+    return renderIcon(Number(await id));
+}

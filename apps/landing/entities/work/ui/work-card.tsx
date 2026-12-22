@@ -3,6 +3,7 @@ import Link from "next/link";
 import { cn, Text } from "@/shared/ui";
 import type { Work } from "../model/types";
 import { externalSource } from "../lib/external-source";
+import { workImageAlt } from "../lib/cover-alt";
 
 type WorkCardProps = {
     work: Work;
@@ -18,7 +19,6 @@ export const WorkCard = ({ work, className, priority }: WorkCardProps) => {
     return (
         <Link
             href={`/portfolio/${slug}`}
-            aria-label={`Открыть работу: ${title}`}
             className={cn(
                 "group flex sm:flex-col gap-2 sm:gap-5 focus-visible:outline-2",
                 className
@@ -28,7 +28,7 @@ export const WorkCard = ({ work, className, priority }: WorkCardProps) => {
                 {cover ? (
                     <Image
                         src={cover}
-                        alt={`${title}. ${kind}, ${year}`}
+                        alt={workImageAlt(work)}
                         fill
                         priority={priority}
                         sizes="(max-width: 640px) 50vw, (max-width: 1280px) 33vw, 25vw"

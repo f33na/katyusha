@@ -1,23 +1,12 @@
-import { Metadata } from "next";
+import type { Metadata } from "next";
+import { buildPageMetadata } from "@/shared/lib/seo";
 
-export const directionsMetadata: Metadata = {
-    title: "Направления",
+export const directionsMetadata: Metadata = buildPageMetadata({
+    path: "/directions",
+    title: "Направления: дизайн и разработка под ключ",
     description:
-        "Студия Katyusha работает в двух направлениях: дизайн и разработка. " +
-        "Веб-дизайн, 2D, VFX, веб-разработка, CRM, Telegram-боты, Rust/TS-сервисы. " +
-        "Полный цикл от идеи до результата.",
-    alternates: {
-        canonical: "/directions",
-    },
-    openGraph: {
-        title: "Направления | Katyusha",
-        description:
-            "Дизайн и разработка — полный цикл. Веб-дизайн, VFX, CRM, боты и многое другое.",
-        url: "/directions",
-    },
-    twitter: {
-        title: "Направления | Katyusha",
-        description:
-            "Дизайн и разработка — полный цикл. Веб-дизайн, VFX, CRM, боты и многое другое.",
-    },
-};
+        "Два направления студии Katyusha: дизайн и разработка. Веб-дизайн, 2D, VFX, сайты, CRM, Telegram-боты и сервисы на Rust — полный цикл от идеи до запуска.",
+    socialTitle: "Направления",
+    socialDescription:
+        "Дизайн и разработка — полный цикл. Веб-дизайн, VFX, CRM, боты и сервисы на Rust.",
+});

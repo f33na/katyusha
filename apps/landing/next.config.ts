@@ -9,6 +9,10 @@ const nextConfig: NextConfig = {
   experimental: {
     authInterrupts: true,
   },
+  // Browsers and some crawlers ask for /favicon.ico without reading the <link> tags.
+  async rewrites() {
+    return [{ source: "/favicon.ico", destination: "/icon/32" }];
+  },
 };
 
 export default nextConfig;

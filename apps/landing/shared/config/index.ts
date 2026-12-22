@@ -1,3 +1,13 @@
+export {
+  SITE_URL,
+  SITE_HOST,
+  SITE_NAME,
+  SITE_LOCALE,
+  SITE_LANGUAGE,
+  SITE_VERIFICATION,
+  absoluteUrl,
+} from "./site";
+
 export const DOMAIN =
   process.env.NODE_ENV === "production" ? "katyusha.team" : "localhost";
 

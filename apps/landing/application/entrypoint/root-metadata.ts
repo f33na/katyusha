@@ -1,76 +1,76 @@
-import { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
+import {
+    SITE_LOCALE,
+    SITE_NAME,
+    SITE_URL,
+    SITE_VERIFICATION,
+} from "@/shared/config";
 
-const SITE_URL = "https://katyusha.team";
-const SITE_NAME = "Katyusha";
-const DEFAULT_TITLE = "Katyusha — студия дизайна и разработки";
+const DEFAULT_TITLE = "Katyusha — студия веб-дизайна и разработки в Магнитогорске";
 const DEFAULT_DESCRIPTION =
-  "Katyusha — студия веб-дизайна, брендинга и разработки из Магнитогорска. " +
-  "Создаём бренды, сайты, VFX, CRM-системы и Telegram-боты. Работаем worldwide.";
+    "Katyusha — студия веб-дизайна, брендинга и разработки из Магнитогорска. " +
+    "Делаем сайты, айдентику, VFX, CRM и Telegram-ботов. Работаем по всему миру.";
+
+/** The off-white page background (--color-primary); the browser UI blends into it. */
+export const THEME_COLOR = "#f7f7f5";
+
+export const rootViewport: Viewport = {
+    themeColor: THEME_COLOR,
+    colorScheme: "light",
+};
 
 export const rootMetadata: Metadata = {
-  metadataBase: new URL(SITE_URL),
+    metadataBase: new URL(SITE_URL),
+    applicationName: SITE_NAME,
 
-  title: {
-    default: DEFAULT_TITLE,
-    template: `%s | ${SITE_NAME}`,
-  },
-  description: DEFAULT_DESCRIPTION,
-  keywords: [
-    "студия дизайна",
-    "веб-дизайн",
-    "разработка сайтов",
-    "брендинг",
-    "VFX",
-    "графический дизайн",
-    "CRM разработка",
-    "Telegram бот",
-    "студия дизайна Россия",
-    "веб-студия",
-    "дизайн студия Магнитогорск",
-    "разработка сайтов Россия",
-    "katyusha",
-    "web design studio Russia",
-  ],
-  authors: [{ name: "Katyusha Studio", url: SITE_URL }],
-  creator: "Katyusha Studio",
-  publisher: "Katyusha Studio",
-
-  robots: {
-    index: true,
-    follow: true,
-    googleBot: {
-      index: true,
-      follow: true,
-      "max-snippet": -1,
-      "max-image-preview": "large",
-      "max-video-preview": -1,
+    title: {
+        default: DEFAULT_TITLE,
+        template: `%s | ${SITE_NAME}`,
     },
-  },
-
-  openGraph: {
-    type: "website",
-    locale: "ru_RU",
-    url: SITE_URL,
-    siteName: SITE_NAME,
-    title: DEFAULT_TITLE,
     description: DEFAULT_DESCRIPTION,
-  },
+    authors: [{ name: "Katyusha Studio", url: SITE_URL }],
+    creator: "Katyusha Studio",
+    publisher: "Katyusha Studio",
+    category: "design",
+    formatDetection: { telephone: false, email: false, address: false },
 
-  twitter: {
-    card: "summary_large_image",
-    title: DEFAULT_TITLE,
-    description: DEFAULT_DESCRIPTION,
-  },
+    robots: {
+        index: true,
+        follow: true,
+        googleBot: {
+            index: true,
+            follow: true,
+            "max-snippet": -1,
+            "max-image-preview": "large",
+            "max-video-preview": -1,
+        },
+    },
 
-  alternates: {
-    canonical: SITE_URL,
-  },
+    openGraph: {
+        type: "website",
+        locale: SITE_LOCALE,
+        url: "/",
+        siteName: SITE_NAME,
+        title: DEFAULT_TITLE,
+        description: DEFAULT_DESCRIPTION,
+    },
 
-  // Geo-теги: основана в Магнитогорске, работает по всей России и worldwide
-  other: {
-    "geo.region": "RU-CHE",
-    "geo.placename": "Магнитогорск",
-    "geo.position": "53.42;59.00",
-    ICBM: "53.42, 59.00",
-  },
+    twitter: {
+        card: "summary_large_image",
+        title: DEFAULT_TITLE,
+        description: DEFAULT_DESCRIPTION,
+    },
+
+    verification: {
+        google: SITE_VERIFICATION.google,
+        yandex: SITE_VERIFICATION.yandex,
+    },
+
+    // Founded in Magnitogorsk; works across Russia and worldwide.
+    other: {
+        "geo.region": "RU-CHE",
+        "geo.placename": "Магнитогорск",
+        "geo.position": "53.42;59.00",
+        ICBM: "53.42, 59.00",
+    },
 };

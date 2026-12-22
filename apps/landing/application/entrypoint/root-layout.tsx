@@ -2,7 +2,7 @@ import { WithChilrden } from "@/shared/lib/props";
 import { cn } from "@/shared/ui";
 import ReactLenis from "lenis/react";
 import { helveticaNeueFont } from "../styles";
-import { OrganizationSchema } from "./schema";
+import { SiteSchema } from "./schema";
 
 export const RootLayout = ({ children }: WithChilrden) => {
     return (
@@ -10,7 +10,7 @@ export const RootLayout = ({ children }: WithChilrden) => {
             {/* no-scrollbar скрывает нативный скроллбар — скролл ведёт Lenis */}
             <html lang="ru" className="no-scrollbar">
                 <head>
-                    <OrganizationSchema />
+                    <SiteSchema />
                 </head>
                 <ReactLenis root />
                 <body className={cn(helveticaNeueFont, "antialiased")}>
