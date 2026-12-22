@@ -637,10 +637,14 @@ class App {
         this.scroll.target = (this.scroll.position ?? 0) + distance;
     }
 
-    onTouchUp() {
+    onTouchUp(e?: MouseEvent | TouchEvent) {
+        // Слушатель на window: чужие касания ленту не касаются.
+        if (!this.isDown) return;
         this.isDown = false;
         this.container.style.cursor = "grab";
         if (!this.moved && Date.now() - this.downTime < 400) {
+            // Иначе вслед за тапом придёт click и закроет только что открытый диалог.
+            if (e?.type === "touchend" && e.cancelable) e.preventDefault();
             this.handleTap(this.downX, this.downY);
             return;
         }
