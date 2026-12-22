@@ -11,7 +11,7 @@ type ServicesWheelProps = {
     onSelect: (service: Service) => void;
 };
 
-/** Барабан услуг: строки на цилиндре, читается та, что в окне по центру. */
+/** Веер услуг вокруг счётчика: читается строка на горизонтальном луче. */
 export const ServicesWheel = ({
     items,
     wheel,
@@ -48,16 +48,12 @@ export const ServicesWheel = ({
                 e.preventDefault();
                 move(e.key === "ArrowDown" ? 1 : -1);
             }}
-            className="relative h-full min-w-0 cursor-grab touch-pan-y select-none overflow-hidden active:cursor-grabbing"
+            // Маска длинная и мягкая: лучи растворяются до края, а не режутся.
+            className="absolute inset-0 cursor-grab touch-pan-y select-none overflow-hidden active:cursor-grabbing mask-[linear-gradient(to_bottom,transparent_4%,black_34%,black_66%,transparent_96%)]"
         >
-            {/* окно чтения: две линейки вокруг центральной строки */}
-            <div
-                aria-hidden
-                className="pointer-events-none absolute inset-x-0 top-1/2 h-19 -translate-y-1/2 border-y-2 border-sub"
-            />
             <ul
                 aria-label="Услуги направления, стрелки вверх и вниз листают"
-                className="absolute inset-0 perspective-[1200px]"
+                className="absolute left-(--wheel-r) top-1/2"
             >
                 {items.map(({ sub, service }, i) => (
                     <li
@@ -65,7 +61,7 @@ export const ServicesWheel = ({
                         ref={(el) => {
                             itemRefs.current[i] = el;
                         }}
-                        className="absolute inset-x-0 top-1/2 opacity-0"
+                        className="absolute left-0 top-0 h-0 w-0 origin-top-left opacity-0"
                     >
                         <button
                             type="button"
@@ -73,7 +69,7 @@ export const ServicesWheel = ({
                             onClick={() => {
                                 if (!dragged.current) onSelect(service);
                             }}
-                            className="block max-w-full py-1 pl-4 text-left text-[clamp(22px,2.8vw,52px)] font-black uppercase leading-none -tracking-[3%] text-sub decoration-4 underline-offset-4 hover:underline"
+                            className="absolute left-0 top-0 w-max max-w-[calc(100cqw-2*var(--wheel-r))] -translate-y-1/2 text-balance text-left text-[clamp(14px,calc((100cqw-2*var(--wheel-r))/21.5),58px)] font-black uppercase leading-none -tracking-[3%] text-sub decoration-4 underline-offset-4 hover:underline"
                         >
                             {sub.title}
                         </button>

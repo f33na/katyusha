@@ -8,13 +8,12 @@ import {
     useVelocity,
 } from "motion/react";
 
-/** Высота строки на лицевой стороне барабана, px. */
-const ROW = 76;
-/** Угол между соседними строками, град. */
-const STEP_DEG = 18;
-const RADIUS = ROW / Math.sin((STEP_DEG * Math.PI) / 180);
-// Барабан стоит на строке, а не ползёт: так её успевают прочитать.
-const REST_SEC = 2.8;
+/** Сколько px вертикального драга проворачивают колесо на одну строку. */
+const ROW = 72;
+/** Угол между соседними лучами: постоянный, чтобы строки не налезали. */
+const STEP_DEG = 14;
+// Колесо стоит на строке, а не ползёт: так её успевают прочитать.
+const REST_SEC = 2.4;
 /** Ниже этой скорости инерция кончилась — доводим до строки. */
 const SETTLED_SPIN = 0.4;
 const SPIN_DECAY = 5;
@@ -24,7 +23,7 @@ const DRAG_THRESHOLD = 6;
 
 const mod = (value: number, size: number) => ((value % size) + size) % size;
 
-/** Вращение барабана: дрейф, инерция от скролла страницы, драг, шаг к строке. */
+/** Вращение колеса: ход по строкам, инерция от скролла страницы, драг, шаг к строке. */
 export const useWheel = (size: number) => {
     const reduce = useReducedMotion();
     const [center, setCenter] = useState(0);
@@ -42,7 +41,7 @@ export const useWheel = (size: number) => {
     const scrollVelocity = useVelocity(scrollY);
 
     useAnimationFrame((_, delta) => {
-        // На телефоне барабан скрыт (display:none) — не считаем кадры впустую.
+        // На телефоне колесо скрыто (display:none) — не считаем кадры впустую.
         if (!rootRef.current || rootRef.current.offsetParent === null) return;
         const dt = Math.min(delta, 64) / 1000;
 
@@ -55,7 +54,7 @@ export const useWheel = (size: number) => {
         if (target.current !== null) {
             rested.current = 0;
             const rest = target.current - pos.current;
-            pos.current += reduce ? rest : rest * Math.min(1, dt * 7);
+            pos.current += reduce ? rest : rest * Math.min(1, dt * 5);
             if (Math.abs(target.current - pos.current) < 0.005) {
                 pos.current = target.current;
                 target.current = null;
@@ -77,14 +76,14 @@ export const useWheel = (size: number) => {
             const el = itemRefs.current[i];
             if (!el) continue;
             const offset = mod(i - pos.current + size / 2, size) - size / 2;
-            // Дальше четырёх строк — обратная сторона барабана.
-            const opacity = Math.max(0, 1 - Math.abs(offset) * 0.24);
-            const angle = (offset * STEP_DEG * Math.PI) / 180;
-            const y = RADIUS * Math.sin(angle);
-            const z = RADIUS * (Math.cos(angle) - 1);
+            // Дальше четырёх строк луч уходит за видимую дугу.
+            const distance = Math.min(Math.abs(offset), 4);
+            const opacity = Math.max(0, 1 - distance * 0.25);
+            // Центральная строка крупнее соседних: видно, что сейчас читается.
+            const scale = 1 - Math.min(distance, 1) * 0.16 - distance * 0.02;
             el.style.opacity = String(opacity);
             el.style.visibility = opacity > 0 ? "visible" : "hidden";
-            el.style.transform = `translate3d(0, calc(${y}px - 50%), ${z}px) rotateX(${-offset * STEP_DEG}deg)`;
+            el.style.transform = `rotate(${offset * STEP_DEG}deg) translateX(var(--wheel-r)) scale(${scale})`;
         }
         setCenter(mod(Math.round(pos.current), size));
     });
