@@ -164,7 +164,7 @@ export const BubbleMenu = ({
         aria-expanded={isOpen}
         aria-controls="bubble-menu"
         className={cn(
-          "group relative flex size-9 shrink-0 items-center justify-center rounded-none border border-current sm:size-12",
+          "group relative flex size-11 shrink-0 items-center justify-center rounded-none border border-current sm:size-12",
           "transition-transform duration-300 ease-out hover:scale-105 active:scale-95",
         )}
       >
@@ -204,7 +204,7 @@ export const BubbleMenu = ({
                 {/* Пункты: крупные блендовые лейблы без «пилюль», белое на затемнении */}
                 <motion.ul
                   variants={listVariants}
-                  className="blend-text flex flex-1 flex-col items-center justify-center gap-1 px-3 sm:gap-3 sm:px-12.5"
+                  className="blend-text flex flex-1 flex-col items-center justify-center gap-3 px-3 sm:px-12.5"
                 >
                   {menuItems.map((nav) => {
                     const isActive =

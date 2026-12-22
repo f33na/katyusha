@@ -7,6 +7,7 @@ import {
     AnimatePresence,
     motion,
     type PanInfo,
+    useDragControls,
     useReducedMotion,
 } from "motion/react";
 import {
@@ -59,6 +60,7 @@ export const WorkOverlay = ({
 }: WorkOverlayProps) => {
     const reduce = useReducedMotion();
     const isDesktop = useIsDesktop();
+    const dragControls = useDragControls();
 
     // Esc закрывает меню, фон под меню не скроллится.
     useEffect(() => {
@@ -125,13 +127,20 @@ export const WorkOverlay = ({
                         drag={isDesktop || reduce ? false : "y"}
                         dragConstraints={{ top: 0, bottom: 0 }}
                         dragElastic={{ top: 0, bottom: 0.5 }}
+                        // Тянем только за обложку: внутри прокручиваемой карточки браузер
+                        // забирает вертикальный жест, а текст должен скроллиться.
+                        dragControls={dragControls}
+                        dragListener={false}
                         onDragEnd={onDragEnd}
                         onClick={(e) => e.stopPropagation()}
                     >
                         <Tilt max={2.5}>
                             <div className="relative bg-primary border-sub border-t-2 sm:border-2 grid grid-cols-1 sm:grid-cols-2 sm:items-stretch max-h-[92svh] sm:max-h-[85vh] overflow-y-auto overscroll-contain">
                                 {/* Ручка drawer (только на мобиле) */}
-                                <div className="sm:hidden absolute top-2 inset-x-0 z-10 flex justify-center">
+                                <div
+                                    onPointerDown={(e) => dragControls.start(e)}
+                                    className="sm:hidden absolute top-0 inset-x-0 z-10 flex h-11 touch-none justify-center pt-2"
+                                >
                                     <span className="h-1 w-10 rounded-full bg-primary/70 mix-blend-difference" />
                                 </div>
 
@@ -140,14 +149,18 @@ export const WorkOverlay = ({
                                     type="button"
                                     onClick={onClose}
                                     aria-label="Закрыть"
-                                    className="absolute top-2.5 right-2.5 z-10 size-9 flex center-gor bg-primary border-sub border text-sub leading-none hover:bg-sub hover:text-primary transition-colors duration-200"
+                                    className="absolute top-2.5 right-2.5 z-10 size-11 sm:size-9 flex center-gor bg-primary border-sub border text-sub leading-none hover:bg-sub hover:text-primary transition-colors duration-200"
                                 >
                                     ✕
                                 </button>
 
                                 {/* Обложка */}
                                 {work.cover && (
-                                    <div className="relative aspect-video sm:aspect-auto sm:min-h-104 border-sub border-b sm:border-b-0 sm:border-r overflow-hidden">
+                                    <div
+                                        onPointerDown={(e) => {
+                                            if (!isDesktop) dragControls.start(e);
+                                        }}
+                                        className="relative max-sm:touch-none aspect-video sm:aspect-auto sm:min-h-104 border-sub border-b sm:border-b-0 sm:border-r overflow-hidden">
                                         <Image
                                             src={work.cover}
                                             alt={`${work.title}. ${work.kind}, ${work.year}`}

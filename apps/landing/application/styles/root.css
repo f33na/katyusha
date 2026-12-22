@@ -39,3 +39,98 @@
         transform: none !important;
     }
 }
+
+/* Телефон, в том числе в альбомной ориентации. Десктоп эти правила не видит. */
+@media (width < 40rem), (height < 31.25rem) and (pointer: coarse) {
+    header[data-solid] {
+        mix-blend-mode: normal;
+        background: var(--primary-color);
+        color: var(--sub-color);
+        border-bottom: 1px solid var(--sub-color);
+    }
+
+    .hero-scrim {
+        /* Низ держит заголовок, верх — blend-шапку. */
+        background:
+            linear-gradient(to top, rgb(0 0 0 / 0.8), transparent 50%),
+            linear-gradient(to bottom, rgb(0 0 0 / 0.75), transparent 8rem);
+    }
+
+    /* Difference поверх серого кадра даёт серый на сером: над видео шапка просто белая. */
+    body:has(#hero) header:not([data-solid]) {
+        mix-blend-mode: normal;
+    }
+
+    .hero-title {
+        mix-blend-mode: normal;
+        color: var(--primary-color);
+    }
+
+    section[id] {
+        scroll-margin-top: 3rem;
+    }
+}
+
+/* 12-13px с телефона не читаются. */
+@media (width < 40rem) {
+    :root {
+        --mb-common-text-size: 14px;
+        --mb-big-text-size: 15px;
+        --mb-medium-head-size: 15px;
+        --mb-small-head-size: 15px;
+    }
+}
+
+/* Палец: зона нажатия не меньше 44px без сдвига вёрстки и отклик на касание. */
+@media (pointer: coarse) {
+    .tap {
+        position: relative;
+    }
+
+    .tap::after {
+        content: "";
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: max(100%, 44px);
+        height: max(100%, 44px);
+        translate: -50% -50%;
+    }
+
+    a,
+    button {
+        -webkit-tap-highlight-color: transparent;
+    }
+
+    a:active,
+    button:active {
+        opacity: 0.6;
+    }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .hero-enter {
+        animation: hero-rise 0.6s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+    }
+}
+
+@keyframes hero-rise {
+    from {
+        translate: 0 16px;
+    }
+}
+
+/* Телефон боком: под клавиатурой остаётся меньше половины экрана, поле держим выше. */
+@media (height < 31.25rem) and (pointer: coarse) {
+    .order-form {
+        gap: 1rem;
+    }
+
+    .order-form p {
+        font-size: 1.5rem;
+    }
+
+    .order-form input::placeholder {
+        color: rgb(247 247 245 / 0.45);
+    }
+}

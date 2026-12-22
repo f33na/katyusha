@@ -9,6 +9,7 @@ import {
     textInViewAnimationWithDelay,
 } from "@/shared/ui";
 import Link from "next/link";
+import { Fragment } from "react";
 import * as m from "motion/react-client";
 import { DirectionCard } from "@/entities/direction";
 import { getDirectionMap } from "@/features/services";
@@ -29,13 +30,14 @@ export const AboutPage = async () => {
         <Page className="gap-15 sm:gap-40 pb-7.5 sm:pb-20">
             <Section
                 asScreen
-                containerClassName="justify-center gap-5 sm:gap-12.5"
+                className="min-h-svh"
+                containerClassName="h-svh justify-center gap-5 sm:gap-12.5"
             >
                 <h1 className="font-bold leading-tight text-sub -tracking-[5%] text-mb-extra-large-head sm:text-extra-large-head">
                     {heroWords.map(
                         (word, i, arr) => (
+                            <Fragment key={word}>
                             <m.span
-                                key={word}
                                 initial={{ opacity: 0, y: 40 }}
                                 whileInView={{ opacity: 1, y: 0 }}
                                 transition={{
@@ -47,8 +49,10 @@ export const AboutPage = async () => {
                                 style={{ display: "inline-block" }}
                             >
                                 {word}
-                                {i < arr.length - 1 && " "}
                             </m.span>
+                            {/* Пробел снаружи: внутри inline-block он схлопывается. */}
+                            {i < arr.length - 1 && " "}
+                            </Fragment>
                         ),
                     )}
                 </h1>
@@ -161,7 +165,7 @@ export const AboutPage = async () => {
                         </MotionText>
                         <Link
                             href="/about/uikit"
-                            className="text-sub hover:underline font-bold -tracking-[5%] leading-tight text-mb-common sm:text-common self-start"
+                            className="tap text-sub hover:underline font-bold -tracking-[5%] leading-tight text-mb-common sm:text-common self-start"
                         >
                             Смотреть компоненты →
                         </Link>

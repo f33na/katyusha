@@ -42,7 +42,7 @@ export const ServicesMobile = ({
                             aria-pressed={activeSlug === dir.slug}
                             onClick={() => setActiveSlug(dir.slug)}
                             className={cn(
-                                "uppercase transition-colors duration-200 text-mb-big",
+                                "tap uppercase transition-colors duration-200 text-mb-big",
                                 activeSlug === dir.slug
                                     ? "text-sub"
                                     : "text-hint hover:text-sub",
