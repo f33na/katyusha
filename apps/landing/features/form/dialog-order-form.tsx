@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useRef, useEffect, KeyboardEvent } from "react";
-import { AnimatePresence, motion, LayoutGroup } from "motion/react";
+import { AnimatePresence, motion, LayoutGroup, useReducedMotion } from "motion/react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -52,7 +52,8 @@ const contentVariants = {
 // expo ease-out — быстрый старт, плавное торможение
 const contentTransition = { duration: 0.48, ease: [0.16, 1, 0.3, 1] as const };
 
-const layoutTransition = { type: "spring" as const, stiffness: 260, damping: 28, mass: 0.9 };
+// Height is animated as a real height, not as a layout scale: a scale stretches the text inside.
+const heightTransition = { type: "spring" as const, stiffness: 260, damping: 32, mass: 0.9 };
 
 const navItemVariants = {
     hidden: { opacity: 0, y: 8 },
@@ -68,6 +69,17 @@ export const DialogOrderForm = () => {
     const [submitted, setSubmitted] = useState(false);
     const [submitting, setSubmitting] = useState(false);
     const inputRef = useRef<HTMLInputElement | null>(null);
+    const contentRef = useRef<HTMLDivElement | null>(null);
+    const [contentHeight, setContentHeight] = useState<number | "auto">("auto");
+    const reduceMotion = useReducedMotion();
+
+    useEffect(() => {
+        const el = contentRef.current;
+        if (!el) return;
+        const ro = new ResizeObserver(() => setContentHeight(el.offsetHeight));
+        ro.observe(el);
+        return () => ro.disconnect();
+    }, []);
 
     const {
         register,
@@ -143,9 +155,7 @@ export const DialogOrderForm = () => {
     }
 
     return (
-        <motion.form
-            layout
-            transition={{ layout: layoutTransition }}
+        <form
             className="w-full max-w-xl flex flex-col gap-10"
             onSubmit={handleSubmit(onSubmit)}
         >
@@ -170,10 +180,11 @@ export const DialogOrderForm = () => {
 
             {/* Question + Input */}
             <motion.div
-                layout
-                transition={{ layout: layoutTransition }}
+                animate={{ height: contentHeight }}
+                transition={reduceMotion ? { duration: 0 } : heightTransition}
                 className="overflow-hidden"
             >
+            <div ref={contentRef} className="relative">
             <AnimatePresence mode="popLayout" custom={direction} initial={false}>
                 {!isReview ? (
                     <motion.div
@@ -262,17 +273,18 @@ export const DialogOrderForm = () => {
                     </motion.div>
                 )}
             </AnimatePresence>
+            </div>
             </motion.div>
 
             {/* Navigation */}
             <LayoutGroup id="dialog-nav">
-                <motion.div layout className="flex items-center gap-6 flex-wrap">
+                <motion.div layout="position" className="flex items-center gap-6 flex-wrap">
                     {/* Back */}
                     <AnimatePresence mode="popLayout" initial={false}>
                         {step > 0 && (
                             <motion.button
                                 key="back"
-                                layout
+                                layout="position"
                                 type="button"
                                 onClick={goBack}
                                 variants={navItemVariants}
@@ -292,7 +304,7 @@ export const DialogOrderForm = () => {
                         {!isReview ? (
                             <motion.button
                                 key="next"
-                                layout
+                                layout="position"
                                 type="button"
                                 onClick={goNext}
                                 variants={navItemVariants}
@@ -307,7 +319,7 @@ export const DialogOrderForm = () => {
                         ) : (
                             <motion.button
                                 key="submit"
-                                layout
+                                layout="position"
                                 type="submit"
                                 disabled={submitting}
                                 variants={navItemVariants}
@@ -327,7 +339,7 @@ export const DialogOrderForm = () => {
                         {!isReview && current?.optional && (
                             <motion.button
                                 key="skip"
-                                layout
+                                layout="position"
                                 type="button"
                                 onClick={skip}
                                 variants={navItemVariants}
@@ -343,6 +355,6 @@ export const DialogOrderForm = () => {
                     </AnimatePresence>
                 </motion.div>
             </LayoutGroup>
-        </motion.form>
+        </form>
     );
 };
