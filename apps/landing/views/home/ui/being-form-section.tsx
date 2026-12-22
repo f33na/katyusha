@@ -1,12 +1,11 @@
 import { isMobileWideWidth } from "@/shared/lib/is";
 import {
-    MotionExtraLargeHead,
     MotionSection,
     MotionText,
     sectionInViewAnimation,
-    textInViewAnimation,
     textInViewAnimationWithDelay,
 } from "@/shared/ui";
+import { SectionHeading } from "./section-heading";
 
 export const BeingFormSection = () => {
     return (
@@ -15,9 +14,7 @@ export const BeingFormSection = () => {
             containerClassName="gap-5 sm:gap-12.5"
             {...sectionInViewAnimation}
         >
-            <MotionExtraLargeHead {...textInViewAnimation} tag="h2">
-                БУДУЩЕЕ НАЧИНАЕТСЯ С ФОРМЫ.
-            </MotionExtraLargeHead>
+            <SectionHeading>БУДУЩЕЕ НАЧИНАЕТСЯ С ФОРМЫ.</SectionHeading>
             <article className="flex gap-4.5 flex-col md:flex-row">
                 <div className="flex-1 basis-113.75 hidden md:block" />
                 <MotionText

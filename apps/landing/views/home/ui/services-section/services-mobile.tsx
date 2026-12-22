@@ -7,11 +7,10 @@ import { ServicesList } from "@/features/services/ui/services-list";
 import type { DirectionMap } from "@/features/services/model/direction-map";
 import type { Direction, DirectionSlug } from "@/entities/direction";
 import {
-    MotionExtraLargeHead,
     Text,
     cn,
-    textInViewAnimation,
 } from "@/shared/ui";
+import { SectionHeading } from "../section-heading";
 
 type ServicesMobileProps = {
     directions: Direction[];
@@ -31,27 +30,30 @@ export const ServicesMobile = ({
 
     return (
         <div className="flex flex-col gap-5 sm:hidden">
-            <div className="flex items-end justify-between gap-4">
-                <MotionExtraLargeHead tag="h2" {...textInViewAnimation}>
-                    УСЛУГИ
-                </MotionExtraLargeHead>
-                <div className="flex gap-4 pb-1 shrink-0">
+            <SectionHeading
+                meta={
+                    <div className="flex gap-4">
                     {directions.map((dir) => (
                         <button
                             key={dir.slug}
+                            type="button"
+                            aria-pressed={activeSlug === dir.slug}
                             onClick={() => setActiveSlug(dir.slug)}
                             className={cn(
                                 "uppercase transition-colors duration-200 text-mb-big",
                                 activeSlug === dir.slug
-                                    ? "text-main"
-                                    : "text-hint hover:text-main",
+                                    ? "text-sub"
+                                    : "text-hint hover:text-sub",
                             )}
                         >
                             {dir.label}
                         </button>
                     ))}
-                </div>
-            </div>
+                    </div>
+                }
+            >
+                УСЛУГИ
+            </SectionHeading>
 
             <AnimatePresence mode="wait">
                 <motion.div
@@ -60,7 +62,7 @@ export const ServicesMobile = ({
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, y: -6 }}
                     transition={{ duration: 0.18 }}
-                    className="flex items-center justify-between -mt-2"
+                    className="flex items-center justify-between gap-4 -mt-2"
                 >
                     <Text className="text-hint">{direction.description}</Text>
                     <ServicesCounter

@@ -5,6 +5,7 @@ import {
     ServicesCarousel,
 } from "@/features/services";
 import { MotionSection, sectionInViewAnimation } from "@/shared/ui";
+import { SectionHeading } from "../section-heading";
 import { ServicesMobile } from "./services-mobile";
 
 export const ServicesSection = async () => {
@@ -25,7 +26,7 @@ export const ServicesSection = async () => {
 
             {/* Десктоп: круговой веер услуг */}
             <div className="hidden sm:block">
-                <h2 className="sr-only">Услуги</h2>
+                <SectionHeading className="mb-10">УСЛУГИ</SectionHeading>
                 <ServicesCarousel directions={directions} services={services} />
             </div>
         </MotionSection>

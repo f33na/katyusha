@@ -1,11 +1,11 @@
 import { getDirectionMap } from "@/features/services";
 import { DirectionCard } from "@/entities/direction";
 import {
-    MotionExtraLargeHead,
     MotionSection,
     sectionInViewAnimation,
-    textInViewAnimation,
+    Tilt,
 } from "@/shared/ui";
+import { SectionHeading } from "./section-heading";
 
 export const DirectionsSection = async () => {
     const directionMap = await getDirectionMap();
@@ -17,20 +17,20 @@ export const DirectionsSection = async () => {
             containerClassName="gap-7.5 sm:gap-20"
             {...sectionInViewAnimation}
         >
-            <MotionExtraLargeHead tag="h2" {...textInViewAnimation}>
-                НАПРАВЛЕНИЯ
-            </MotionExtraLargeHead>
+            <SectionHeading>НАПРАВЛЕНИЯ</SectionHeading>
             <ul className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-5">
                 {bundles.map(({ direction, services }) => {
                     const subCount = services.flatMap((s) => s.subs).length;
                     return (
                         <li key={direction.slug}>
-                            <DirectionCard
-                                direction={direction}
-                                serviceCount={subCount}
-                                href={`/directions/${direction.slug}`}
-                                className="h-full"
-                            />
+                            <Tilt className="h-full">
+                                <DirectionCard
+                                    direction={direction}
+                                    serviceCount={subCount}
+                                    href={`/directions/${direction.slug}`}
+                                    className="h-full transform-3d *:transition-[translate,color] *:duration-300 motion-safe:hover:*:translate-z-6"
+                                />
+                            </Tilt>
                         </li>
                     );
                 })}
