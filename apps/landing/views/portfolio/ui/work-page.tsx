@@ -50,7 +50,7 @@ export const WorkPage = async ({ work }: WorkPageProps) => {
                 <div className="flex items-start justify-between gap-4">
                     <Link
                         href="/portfolio"
-                        className="text-hint hover:underline text-mb-common sm:text-common"
+                        className="tap self-start sm:self-auto text-hint hover:underline text-mb-common sm:text-common"
                     >
                         ← портфолио
                     </Link>
@@ -154,7 +154,7 @@ export const WorkPage = async ({ work }: WorkPageProps) => {
                     </LargeHead>
                     <Link
                         href="/order"
-                        className="hover:underline text-mb-small-head sm:text-small-head font-normal leading-tight -tracking-[5%]"
+                        className="tap self-start sm:self-auto hover:underline text-mb-small-head sm:text-small-head font-normal leading-tight -tracking-[5%]"
                     >
                         ЗАКАЗАТЬ →
                     </Link>

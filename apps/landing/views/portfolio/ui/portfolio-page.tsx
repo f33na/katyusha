@@ -58,7 +58,7 @@ export const PortfolioPage = async () => {
                     </LargeHead>
                     <Link
                         href="/order"
-                        className="hover:underline text-mb-small-head sm:text-small-head font-normal leading-tight -tracking-[5%]"
+                        className="tap self-start sm:self-auto hover:underline text-mb-small-head sm:text-small-head font-normal leading-tight -tracking-[5%]"
                     >
                         ЗАКАЗАТЬ →
                     </Link>

@@ -161,7 +161,7 @@ export const AboutPage = async () => {
                         </MotionText>
                         <Link
                             href="/about/uikit"
-                            className="text-sub hover:underline font-bold -tracking-[5%] leading-tight text-mb-common sm:text-common self-start"
+                            className="tap text-sub hover:underline font-bold -tracking-[5%] leading-tight text-mb-common sm:text-common self-start"
                         >
                             Смотреть компоненты →
                         </Link>

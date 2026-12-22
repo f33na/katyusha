@@ -140,7 +140,7 @@ export const WorkOverlay = ({
                                     type="button"
                                     onClick={onClose}
                                     aria-label="Закрыть"
-                                    className="absolute top-2.5 right-2.5 z-10 size-9 flex center-gor bg-primary border-sub border text-sub leading-none hover:bg-sub hover:text-primary transition-colors duration-200"
+                                    className="absolute top-2.5 right-2.5 z-10 size-11 sm:size-9 flex center-gor bg-primary border-sub border text-sub leading-none hover:bg-sub hover:text-primary transition-colors duration-200"
                                 >
                                     ✕
                                 </button>

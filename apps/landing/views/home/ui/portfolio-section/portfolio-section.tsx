@@ -40,7 +40,7 @@ export const PortfolioSection = async () => {
                     meta={
                         <Link
                             href="/portfolio"
-                            className="text-mb-common text-hint hover:underline sm:text-common"
+                            className="tap text-mb-common text-hint hover:underline sm:text-common"
                         >
                             смотреть всё →
                         </Link>

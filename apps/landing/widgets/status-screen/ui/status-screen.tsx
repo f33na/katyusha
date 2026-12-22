@@ -19,7 +19,7 @@ type StatusScreenProps = {
 };
 
 const actionClassName =
-    "w-fit text-mb-big sm:text-big -tracking-[5%] underline-hovered-text";
+    "tap w-fit text-mb-big sm:text-big -tracking-[5%] underline-hovered-text";
 
 export const StatusScreen = ({ code, title, actions }: StatusScreenProps) => {
     const reduce = useReducedMotion();

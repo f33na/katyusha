@@ -24,7 +24,7 @@ export const DirectionServicesPage = async ({
                     <div className="flex items-start justify-between">
                         <Link
                             href="/directions"
-                            className="text-hint hover:underline text-mb-common sm:text-common"
+                            className="tap text-hint hover:underline text-mb-common sm:text-common"
                         >
                             ← направления
                         </Link>
@@ -44,7 +44,7 @@ export const DirectionServicesPage = async ({
                         href="/order"
                         target="_blank"
                         rel="opener"
-                        className="hover:underline text-mb-small-head sm:text-small-head font-normal leading-tight -tracking-[5%]"
+                        className="tap self-start hover:underline text-mb-small-head sm:self-auto sm:text-small-head font-normal leading-tight -tracking-[5%]"
                     >
                         ЗАКАЗАТЬ →
                     </Link>
