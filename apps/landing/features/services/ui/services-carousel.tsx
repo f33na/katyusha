@@ -47,7 +47,7 @@ export const ServicesCarousel = ({
                     <div
                         inert={selected !== null}
                         className={cn(
-                            "absolute inset-0 transition-opacity duration-300",
+                            "absolute inset-0 transition-opacity duration-300 ease-expo motion-reduce:transition-none",
                             selected && "opacity-10",
                         )}
                     >

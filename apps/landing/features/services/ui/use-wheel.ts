@@ -7,6 +7,7 @@ import {
     useScroll,
     useVelocity,
 } from "motion/react";
+import { SPRING_STEP } from "@/shared/ui";
 
 /** Сколько px вертикального драга проворачивают колесо на одну строку. */
 const ROW = 72;
@@ -33,6 +34,9 @@ export const useWheel = (size: number) => {
     const spin = useRef(0);
     const rested = useRef(0);
     const target = useRef<number | null>(null);
+    const velocity = useRef(0);
+    // Что уже нарисовано: в покое стили не переписываются.
+    const painted = useRef("");
     const paused = useRef(false);
     const drag = useRef<{ y: number; pos: number } | null>(null);
     // Клик, которым закончился драг, не считается выбором услуги.
@@ -43,7 +47,7 @@ export const useWheel = (size: number) => {
     useAnimationFrame((_, delta) => {
         // На телефоне колесо скрыто (display:none) — не считаем кадры впустую.
         if (!rootRef.current || rootRef.current.offsetParent === null) return;
-        const dt = Math.min(delta, 64) / 1000;
+        const dt = Math.min(delta, 32) / 1000;
 
         const free = !drag.current && !reduce;
         if (free) {
@@ -54,9 +58,17 @@ export const useWheel = (size: number) => {
         if (target.current !== null) {
             rested.current = 0;
             const rest = target.current - pos.current;
-            pos.current += reduce ? rest : rest * Math.min(1, dt * 5);
-            if (Math.abs(target.current - pos.current) < 0.005) {
+            velocity.current +=
+                (rest * SPRING_STEP.stiffness -
+                    velocity.current * SPRING_STEP.damping) *
+                dt;
+            pos.current += reduce ? rest : velocity.current * dt;
+            if (
+                Math.abs(target.current - pos.current) < 0.002 &&
+                Math.abs(velocity.current) < 0.02
+            ) {
                 pos.current = target.current;
+                velocity.current = 0;
                 target.current = null;
             }
         } else if (free && Math.abs(spin.current) > SETTLED_SPIN) {
@@ -72,6 +84,11 @@ export const useWheel = (size: number) => {
             }
         }
 
+        const moving = target.current !== null || drag.current !== null;
+        const frame = `${pos.current}:${size}:${moving}`;
+        if (frame === painted.current) return;
+        painted.current = frame;
+
         for (let i = 0; i < size; i++) {
             const el = itemRefs.current[i];
             if (!el) continue;
@@ -81,6 +98,7 @@ export const useWheel = (size: number) => {
             const opacity = Math.max(0, 1 - distance * 0.25);
             // Центральная строка крупнее соседних: видно, что сейчас читается.
             const scale = 1 - Math.min(distance, 1) * 0.16 - distance * 0.02;
+            el.style.willChange = moving ? "transform, opacity" : "auto";
             el.style.opacity = String(opacity);
             el.style.visibility = opacity > 0 ? "visible" : "hidden";
             el.style.transform = `rotate(${offset * STEP_DEG}deg) translateX(var(--wheel-r)) scale(${scale})`;
@@ -98,6 +116,8 @@ export const useWheel = (size: number) => {
         },
         restart() {
             pos.current = 0;
+            velocity.current = 0;
+            painted.current = "";
             target.current = null;
             spin.current = reduce ? 0 : SWITCH_IMPULSE;
         },
@@ -106,6 +126,7 @@ export const useWheel = (size: number) => {
         },
         dragStart(y: number) {
             drag.current = { y, pos: pos.current };
+            velocity.current = 0;
             dragged.current = false;
         },
         /** Возвращает true в момент, когда жест стал драгом. */
