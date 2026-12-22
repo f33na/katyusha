@@ -215,11 +215,15 @@ export const DialogOrderForm = () => {
                                 }}
                                 placeholder={current.placeholder}
                                 onKeyDown={handleKeyDown}
-                                autoComplete="off"
+                                autoComplete={current.field === "name" ? "name" : "off"}
+                                autoCapitalize={current.field === "contact" ? "none" : undefined}
+                                enterKeyHint="next"
                                 className={cn(
                                     "w-full bg-transparent border-b border-primary/20",
                                     "text-mb-big sm:text-big text-primary font-normal leading-tight -tracking-[5%]",
-                                    "placeholder:text-primary/15 outline-none",
+                                    "placeholder:text-primary/15 max-sm:placeholder:text-primary/45 outline-none",
+                                    // Меньше 16px iOS увеличивает страницу при фокусе.
+                                    "max-sm:min-h-12 max-sm:text-[16px]",
                                     "py-3 transition-colors duration-200",
                                     "focus:border-primary/50",
                                     errors[current.field] && "border-red-400/40",
@@ -292,7 +296,7 @@ export const DialogOrderForm = () => {
                                 animate="visible"
                                 exit="exit"
                                 transition={navTransition}
-                                className="text-mb-common sm:text-common text-primary/35 hover:text-primary/60 transition-colors duration-200 leading-tight underlined-text"
+                                className="tap text-mb-common sm:text-common text-primary/35 hover:text-primary/60 transition-colors duration-200 leading-tight underlined-text"
                             >
                                 назад
                             </motion.button>
@@ -312,7 +316,7 @@ export const DialogOrderForm = () => {
                                 animate="visible"
                                 exit="exit"
                                 transition={navTransition}
-                                className="text-mb-big sm:text-big font-normal -tracking-[5%] leading-tight text-accent hover:opacity-60 transition-opacity duration-200"
+                                className="tap text-mb-big sm:text-big font-normal -tracking-[5%] leading-tight text-accent hover:opacity-60 transition-opacity duration-200"
                             >
                                 далее →
                             </motion.button>
@@ -327,7 +331,7 @@ export const DialogOrderForm = () => {
                                 animate="visible"
                                 exit="exit"
                                 transition={navTransition}
-                                className="text-mb-big sm:text-big font-normal -tracking-[5%] leading-tight text-accent hover:opacity-60 transition-opacity duration-200 disabled:opacity-30"
+                                className="tap text-mb-big sm:text-big font-normal -tracking-[5%] leading-tight text-accent hover:opacity-60 transition-opacity duration-200 disabled:opacity-30"
                             >
                                 {submitting ? "отправляем..." : "отправить →"}
                             </motion.button>
@@ -347,7 +351,7 @@ export const DialogOrderForm = () => {
                                 animate="visible"
                                 exit="exit"
                                 transition={{ ...navTransition, delay: 0.06 }}
-                                className="text-mb-common sm:text-common text-primary/25 hover:text-primary/45 transition-colors duration-200 leading-tight"
+                                className="tap text-mb-common sm:text-common text-primary/25 hover:text-primary/45 transition-colors duration-200 leading-tight"
                             >
                                 пропустить
                             </motion.button>
