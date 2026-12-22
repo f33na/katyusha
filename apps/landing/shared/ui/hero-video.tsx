@@ -70,6 +70,14 @@ export const HeroVideo = ({ sources, poster, className }: HeroVideoProps) => {
             rafRef.current = requestAnimationFrame(draw);
         };
 
+        // The video element is hidden and only feeds the canvas. Chrome does not
+        // autoplay a video it cannot see, so start it from code.
+        const play = () => {
+            video.play().catch(() => undefined);
+        };
+        play();
+        video.addEventListener("canplay", play);
+
         updateSize();
 
         const ro = new ResizeObserver(updateSize);
@@ -79,6 +87,7 @@ export const HeroVideo = ({ sources, poster, className }: HeroVideoProps) => {
 
         return () => {
             cancelAnimationFrame(rafRef.current);
+            video.removeEventListener("canplay", play);
             ro.disconnect();
         };
     }, [poster]);
