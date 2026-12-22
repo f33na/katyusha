@@ -1,10 +1,9 @@
 "use client";
 
 import {
-    MotionLargeHead,
+    LargeHead,
     SectionContainer,
     SectionWithoutContainer,
-    textOnceStaticAnimation,
 } from "@/shared/ui";
 import { HeroVideo, type HeroVideoSource } from "@/shared/ui/hero-video";
 
@@ -21,13 +20,10 @@ export const HeroSection = () => {
             <HeroVideo sources={HERO_SOURCES} poster="/video/hero-poster.jpg" className="absolute" />
             {/* На телефоне blend-заголовок тонет в ярких кадрах: даём ему тень снизу. */}
             <SectionContainer className="hero-scrim relative justify-end">
-                <MotionLargeHead
-                    className="hero-title blend-text flex pb-3"
-                    tag="h1"
-                    {...textOnceStaticAnimation}
-                >
+                {/* LCP: текст виден с первого кадра, анимируется только сдвиг. */}
+                <LargeHead className="hero-title hero-enter blend-text flex pb-3" tag="h1">
                     Студия веб-дизайна. Based in Magnitogorsk
-                </MotionLargeHead>
+                </LargeHead>
             </SectionContainer>
         </SectionWithoutContainer>
     );
