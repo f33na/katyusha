@@ -22,12 +22,7 @@ export const WheelHub = ({
     onDirection,
     onOpen,
 }: WheelHubProps) => (
-    <div className="pointer-events-none absolute left-(--wheel-r) top-1/2 size-[calc(2*var(--wheel-r)-24px)] -translate-1/2 rounded-full border-2 border-sub">
-        {/* метка на ободе смотрит на читаемую строку */}
-        <span
-            aria-hidden
-            className="absolute -right-2 top-1/2 size-3.5 -translate-y-1/2 rounded-full bg-sub"
-        />
+    <div className="pointer-events-none absolute left-(--wheel-r) top-1/2 size-[calc(2*var(--wheel-r)-24px)] -translate-1/2">
         <div className="flex h-full flex-col items-center justify-center gap-1 text-center lg:gap-3">
             <div className="pointer-events-auto flex gap-4">
                 {directions.map((dir) => (
