@@ -2,9 +2,11 @@ import { getDirectionMap } from "@/features/services";
 import { DirectionCard } from "@/entities/direction";
 import {
     MotionSection,
-    sectionInViewAnimation,
+    reveal,
+    revealItem,
     Tilt,
 } from "@/shared/ui";
+import * as m from "motion/react-client";
 import { SectionHeading } from "./section-heading";
 
 export const DirectionsSection = async () => {
@@ -15,14 +17,14 @@ export const DirectionsSection = async () => {
         <MotionSection
             id="directions"
             containerClassName="gap-7.5 sm:gap-20"
-            {...sectionInViewAnimation}
+            {...reveal}
         >
             <SectionHeading>НАПРАВЛЕНИЯ</SectionHeading>
             <ul className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-5">
                 {bundles.map(({ direction, services }) => {
                     const subCount = services.flatMap((s) => s.subs).length;
                     return (
-                        <li key={direction.slug}>
+                        <m.li key={direction.slug} {...revealItem}>
                             <Tilt className="h-full">
                                 <DirectionCard
                                     direction={direction}
@@ -31,7 +33,7 @@ export const DirectionsSection = async () => {
                                     className="h-full transform-3d *:transition-[translate,color] *:duration-300 motion-safe:hover:*:translate-z-6"
                                 />
                             </Tilt>
-                        </li>
+                        </m.li>
                     );
                 })}
             </ul>

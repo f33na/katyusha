@@ -4,7 +4,7 @@ import {
     SectionContainer,
     SmallHead,
     Text,
-    sectionInViewAnimation,
+    reveal,
 } from "@/shared/ui";
 import { findWork, getPortfolioGroups } from "@/features/portfolio";
 import { WorkGallery } from "@/entities/work";
@@ -33,7 +33,7 @@ export const PortfolioSection = async () => {
         <m.section
             id="portfolio"
             className="flex flex-col w-full gap-7.5 sm:gap-15"
-            {...sectionInViewAnimation}
+            {...reveal}
         >
             <SectionContainer>
                 <SectionHeading
@@ -61,7 +61,7 @@ export const PortfolioSection = async () => {
                     <m.div
                         key={category.slug}
                         className="flex flex-col gap-4 sm:gap-7.5"
-                        {...sectionInViewAnimation}
+                        {...reveal}
                     >
                         <header className="flex items-end gap-4">
                             <div className="flex-2 gap-4 flex items-end justify-between">

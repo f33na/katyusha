@@ -4,7 +4,8 @@ import {
     buildDirectionMap,
     ServicesCarousel,
 } from "@/features/services";
-import { MotionSection, sectionInViewAnimation } from "@/shared/ui";
+import { MotionSection, reveal, revealItem } from "@/shared/ui";
+import * as m from "motion/react-client";
 import { SectionHeading } from "../section-heading";
 import { ServicesMobile } from "./services-mobile";
 
@@ -19,16 +20,21 @@ export const ServicesSection = async () => {
         <MotionSection
             containerClassName="gap-5 sm:gap-10"
             id="services"
-            {...sectionInViewAnimation}
+            {...reveal}
         >
             {/* Телефон: переключатель направлений + таблица услуг */}
-            <ServicesMobile directions={directions} directionMap={directionMap} />
+            <m.div {...revealItem} className="sm:hidden">
+                <ServicesMobile
+                    directions={directions}
+                    directionMap={directionMap}
+                />
+            </m.div>
 
             {/* Десктоп: круговой веер услуг */}
-            <div className="hidden sm:block">
+            <m.div {...revealItem} className="hidden sm:block">
                 <SectionHeading className="mb-10">УСЛУГИ</SectionHeading>
                 <ServicesCarousel directions={directions} services={services} />
-            </div>
+            </m.div>
         </MotionSection>
     );
 };

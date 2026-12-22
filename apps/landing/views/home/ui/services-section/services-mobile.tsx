@@ -9,6 +9,8 @@ import type { Direction, DirectionSlug } from "@/entities/direction";
 import {
     Text,
     cn,
+    DURATION,
+    EASE_OUT,
 } from "@/shared/ui";
 import { SectionHeading } from "../section-heading";
 
@@ -61,7 +63,7 @@ export const ServicesMobile = ({
                     initial={{ opacity: 0, y: 6 }}
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, y: -6 }}
-                    transition={{ duration: 0.18 }}
+                    transition={{ duration: DURATION.fast, ease: EASE_OUT }}
                     className="flex items-center justify-between gap-4 -mt-2"
                 >
                     <Text className="text-hint">{direction.description}</Text>
@@ -78,7 +80,7 @@ export const ServicesMobile = ({
                     initial={{ opacity: 0, y: 10 }}
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, y: -10 }}
-                    transition={{ duration: 0.22 }}
+                    transition={{ duration: DURATION.base, ease: EASE_OUT }}
                 >
                     <ServicesList services={services} />
                 </motion.div>

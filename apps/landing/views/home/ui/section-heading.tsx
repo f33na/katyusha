@@ -1,7 +1,7 @@
 import {
     cn,
     MotionExtraLargeHead,
-    textInViewAnimation,
+    revealItem,
 } from "@/shared/ui";
 import type { ReactNode } from "react";
 
@@ -24,7 +24,7 @@ export const SectionHeading = ({
             className,
         )}
     >
-        <MotionExtraLargeHead tag="h2" {...textInViewAnimation}>
+        <MotionExtraLargeHead tag="h2" {...revealItem}>
             {children}
         </MotionExtraLargeHead>
         {meta && <div className="shrink-0">{meta}</div>}
