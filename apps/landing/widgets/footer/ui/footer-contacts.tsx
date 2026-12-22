@@ -4,7 +4,7 @@ import { Text } from "@/shared/ui";
 
 // Ссылки стоят строками друг под другом: на телефоне растим саму строку, а не слой над соседней.
 const linkClassName =
-    "underline-offset-4 hover:underline max-sm:inline-flex max-sm:min-h-11 max-sm:min-w-11 max-sm:items-center";
+    "underline-offset-4 hover:underline max-sm:-my-2 max-sm:inline-flex max-sm:min-h-11 max-sm:min-w-11 max-sm:items-center";
 
 export const FooterContacts = ({ grich, fen }: SiteContacts) => (
     <div className="grid grid-cols-1 gap-8 border-b border-primary/25 pb-10 min-[400px]:grid-cols-2 lg:grid-cols-4">
