@@ -39,3 +39,17 @@
         transform: none !important;
     }
 }
+
+/* Телефон, в том числе в альбомной ориентации. Десктоп эти правила не видит. */
+@media (width < 40rem), (height < 31.25rem) and (pointer: coarse) {
+    header[data-solid] {
+        mix-blend-mode: normal;
+        background: var(--primary-color);
+        color: var(--sub-color);
+        border-bottom: 1px solid var(--sub-color);
+    }
+
+    section[id] {
+        scroll-margin-top: 3rem;
+    }
+}
