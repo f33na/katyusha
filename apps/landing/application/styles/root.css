@@ -50,7 +50,10 @@
     }
 
     .hero-scrim {
-        background: linear-gradient(to top, rgb(0 0 0 / 0.8), transparent 50%);
+        /* Низ держит заголовок, верх — blend-шапку. */
+        background:
+            linear-gradient(to top, rgb(0 0 0 / 0.8), transparent 50%),
+            linear-gradient(to bottom, rgb(0 0 0 / 0.65), transparent 7rem);
     }
 
     .hero-title {
