@@ -476,6 +476,7 @@ class App {
     boundOnTouchDown!: (e: MouseEvent | TouchEvent) => void;
     boundOnTouchMove!: (e: MouseEvent | TouchEvent) => void;
     boundOnTouchUp!: () => void;
+    boundOnTouchCancel!: () => void;
     boundOnHover!: (e: MouseEvent) => void;
     boundOnLeave!: () => void;
 
@@ -629,7 +630,9 @@ class App {
         if (!this.isDown) return;
         const point = "touches" in e ? e.touches[0] : e;
         const x = point.clientX;
-        if (Math.abs(x - this.downX) > 6) this.moved = true;
+        // Вертикальный жест — это скролл страницы, а не тап по работе.
+        if (Math.abs(x - this.downX) > 6 || Math.abs(point.clientY - this.downY) > 6)
+            this.moved = true;
         const distance = (this.start - x) * (this.scrollSpeed * 0.025);
         this.scroll.target = (this.scroll.position ?? 0) + distance;
     }
@@ -641,6 +644,12 @@ class App {
             this.handleTap(this.downX, this.downY);
             return;
         }
+        this.onCheck();
+    }
+
+    /** Браузер забрал жест под скролл страницы: touchend уже не придёт. */
+    onTouchCancel() {
+        this.isDown = false;
         this.onCheck();
     }
 
@@ -759,6 +768,7 @@ class App {
         this.boundOnTouchDown = this.onTouchDown.bind(this);
         this.boundOnTouchMove = this.onTouchMove.bind(this);
         this.boundOnTouchUp = this.onTouchUp.bind(this);
+        this.boundOnTouchCancel = this.onTouchCancel.bind(this);
         this.boundOnHover = this.onHover.bind(this);
         this.boundOnLeave = this.onLeave.bind(this);
         this.container.style.cursor = "grab";
@@ -780,6 +790,7 @@ class App {
             passive: true,
         });
         window.addEventListener("touchend", this.boundOnTouchUp);
+        window.addEventListener("touchcancel", this.boundOnTouchCancel);
     }
 
     destroy() {
@@ -797,6 +808,7 @@ class App {
         this.container.removeEventListener("touchstart", this.boundOnTouchDown);
         window.removeEventListener("touchmove", this.boundOnTouchMove);
         window.removeEventListener("touchend", this.boundOnTouchUp);
+        window.removeEventListener("touchcancel", this.boundOnTouchCancel);
         // Browsers keep only a few WebGL contexts; give this one back at once.
         this.gl.getExtension("WEBGL_lose_context")?.loseContext();
         if (
