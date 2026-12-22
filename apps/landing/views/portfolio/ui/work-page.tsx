@@ -8,7 +8,7 @@ import {
     Section,
     Text,
 } from "@/shared/ui";
-import { externalSource, type Work } from "@/entities/work";
+import { externalSource, workImageAlt, type Work } from "@/entities/work";
 import { categoryMap, getRelatedWorks } from "@/features/portfolio";
 import { WorkMeta } from "./work-meta";
 import { RelatedWorks } from "./related-works";
@@ -75,7 +75,7 @@ export const WorkPage = async ({ work }: WorkPageProps) => {
                     >
                         <Image
                             src={work.cover}
-                            alt={`${work.title}. ${work.kind}, ${work.year}`}
+                            alt={workImageAlt(work)}
                             fill
                             priority
                             sizes="(max-width: 1280px) 100vw, 1216px"
@@ -108,7 +108,7 @@ export const WorkPage = async ({ work }: WorkPageProps) => {
                             >
                                 <Image
                                     src={src}
-                                    alt={`${work.title}, изображение ${index + 2}`}
+                                    alt={workImageAlt(work, index + 2)}
                                     fill
                                     sizes="(max-width: 640px) 100vw, 50vw"
                                     className="object-cover"

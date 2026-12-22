@@ -10,7 +10,7 @@ import {
     useTransform,
 } from "motion/react";
 import { ExtraLargeHead, SmallHead, Text } from "@/shared/ui";
-import type { Work } from "@/entities/work";
+import { workImageAlt, type Work } from "@/entities/work";
 
 type FeaturedWorkProps = {
     work: Work;
@@ -61,7 +61,7 @@ export const FeaturedWork = ({
                 >
                     <Image
                         src={work.cover}
-                        alt={`${work.title}. ${work.kind}, ${work.year}`}
+                        alt={workImageAlt(work)}
                         fill
                         priority
                         sizes="100vw"

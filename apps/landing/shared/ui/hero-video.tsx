@@ -13,6 +13,8 @@ export type HeroVideoSource = {
 type HeroVideoProps = {
     sources: HeroVideoSource[];
     poster: string;
+    /** What the video shows; the canvas is the visible element, so it carries the label. */
+    label: string;
     className?: string;
 };
 
@@ -36,7 +38,7 @@ const drawCover = (ctx: CanvasRenderingContext2D, source: Drawable, sw0: number,
     ctx.drawImage(source, sx, sy, sw, sh, 0, 0, cw, ch);
 };
 
-export const HeroVideo = ({ sources, poster, className }: HeroVideoProps) => {
+export const HeroVideo = ({ sources, poster, label, className }: HeroVideoProps) => {
     // The poster is the first frame: it shows at once, before the video can play.
     preload(poster, { as: "image", fetchPriority: "high" });
 
@@ -159,6 +161,8 @@ export const HeroVideo = ({ sources, poster, className }: HeroVideoProps) => {
             </video>
             <canvas
                 ref={canvasRef}
+                role="img"
+                aria-label={label}
                 className={cn("w-full h-full", className)}
             />
         </>

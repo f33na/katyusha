@@ -6,15 +6,15 @@ type PortfolioGroupBlockProps = {
     category: WorkCategory;
     works: Work[];
     withTopBorder: boolean;
-    /** Приоритетная загрузка обложек первой группы */
-    priority?: boolean;
+    /** How many first covers of this group load eagerly (the first screen) */
+    priorityCount?: number;
 };
 
 export const PortfolioGroupBlock = ({
     category,
     works,
     withTopBorder,
-    priority,
+    priorityCount = 0,
 }: PortfolioGroupBlockProps) => {
     return (
         <m.li
@@ -38,7 +38,7 @@ export const PortfolioGroupBlock = ({
             <ul className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-1 gap-y-2.5 sm:gap-y-5">
                 {works.map((work, index) => (
                     <li key={work.slug}>
-                        <WorkCard work={work} priority={priority && index < 4} />
+                        <WorkCard work={work} priority={index < priorityCount} />
                     </li>
                 ))}
             </ul>

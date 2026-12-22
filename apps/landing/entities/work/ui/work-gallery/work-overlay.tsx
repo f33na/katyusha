@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { workImageAlt } from "../../lib/cover-alt";
 import {
     AnimatePresence,
     motion,
@@ -150,7 +151,7 @@ export const WorkOverlay = ({
                                     <div className="relative aspect-video sm:aspect-auto sm:min-h-104 border-sub border-b sm:border-b-0 sm:border-r overflow-hidden">
                                         <Image
                                             src={work.cover}
-                                            alt={`${work.title}. ${work.kind}, ${work.year}`}
+                                            alt={workImageAlt(work)}
                                             fill
                                             sizes="(max-width: 640px) 100vw, 512px"
                                             // Обложка отстаёт от наклона карточки: глубина без 3D-слоёв.

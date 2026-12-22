@@ -11,6 +11,12 @@ import { getAllWorks, getPortfolioGroups } from "@/features/portfolio";
 import { PortfolioGroupBlock } from "./portfolio-group";
 import { PortfolioListSchema } from "../lib/schema";
 
+// The first group can hold one work: the LCP cover is then in the next group,
+// so the eager covers are counted across the groups, not within the first one.
+const FIRST_SCREEN_COVERS = 4;
+const worksBefore = (groups: { works: unknown[] }[], index: number): number =>
+    groups.slice(0, index).reduce((sum, group) => sum + group.works.length, 0);
+
 export const PortfolioPage = async () => {
     const [allWorks, portfolioGroups] = await Promise.all([
         getAllWorks(),
@@ -45,7 +51,10 @@ export const PortfolioPage = async () => {
                             category={group.category}
                             works={group.works}
                             withTopBorder={index !== 0}
-                            priority={index === 0}
+                            priorityCount={Math.max(
+                                0,
+                                FIRST_SCREEN_COVERS - worksBefore(portfolioGroups, index),
+                            )}
                         />
                     ))}
                 </ul>
