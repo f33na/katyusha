@@ -19,9 +19,10 @@ export const HeroSection = () => {
     return (
         <SectionWithoutContainer asScreen id="hero" className="relative min-h-svh">
             <HeroVideo sources={HERO_SOURCES} poster="/video/hero-poster.jpg" className="absolute" />
-            <SectionContainer className="justify-end">
+            {/* На телефоне blend-заголовок тонет в ярких кадрах: даём ему тень снизу. */}
+            <SectionContainer className="hero-scrim relative justify-end">
                 <MotionLargeHead
-                    className="blend-text flex pb-3"
+                    className="hero-title blend-text flex pb-3"
                     tag="h1"
                     {...textOnceStaticAnimation}
                 >
