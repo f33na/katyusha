@@ -45,6 +45,9 @@ export const WorkGallery = ({ works, categoryTitle }: WorkGalleryProps) => {
     const [webgl, setWebgl] = useState(false);
     const [selected, setSelected] = useState<Work | null>(null);
     const galleryRef = useRef<CircularGalleryHandle>(null);
+    // Где нажали: лента отдаёт только индекс, а диалогу нужна и точка.
+    const tapRef = useRef({ x: 0, y: 0 });
+    const [origin, setOrigin] = useState({ x: 0, y: 0 });
 
     useEffect(() => {
         setMounted(true);
@@ -82,7 +85,15 @@ export const WorkGallery = ({ works, categoryTitle }: WorkGalleryProps) => {
     }
 
     return (
-        <div className="flex flex-col gap-2.5">
+        <div
+            className="flex flex-col gap-2.5"
+            onPointerUpCapture={(e) => {
+                tapRef.current = {
+                    x: e.clientX - window.innerWidth / 2,
+                    y: e.clientY - window.innerHeight / 2,
+                };
+            }}
+        >
             {/* Доступная и индексируемая навигация под WebGL-каруселью. */}
             <ul className="sr-only">
                 {works.map((work) => (
@@ -95,12 +106,16 @@ export const WorkGallery = ({ works, categoryTitle }: WorkGalleryProps) => {
             <CircularGallery
                 ref={galleryRef}
                 items={items}
-                onSelect={(index) => setSelected(galleryWorks[index] ?? null)}
+                onSelect={(index) => {
+                    setOrigin(tapRef.current);
+                    setSelected(galleryWorks[index] ?? null);
+                }}
                 className="h-[58svh] min-h-90 sm:h-[60svh] sm:max-h-160 w-full touch-pan-y"
             />
 
             <WorkOverlay
                 work={selected}
+                origin={origin}
                 categoryTitle={categoryTitle}
                 onClose={() => setSelected(null)}
             />
