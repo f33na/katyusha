@@ -1,35 +1,40 @@
 import Image from "next/image";
 import Link from "next/link";
+import * as m from "motion/react-client";
 import {
-    MotionExtraLargeHead,
-    SectionWithoutContainer,
+    MotionSectionWithoutContainer,
+    sectionInViewAnimation,
     textInViewAnimation,
+    Tilt,
 } from "@/shared/ui";
 
 export const OrderSection = () => {
     return (
-        <SectionWithoutContainer className="mx-auto max-w-480 flex-col lg:flex-row lg:items-center">
+        <MotionSectionWithoutContainer
+            className="mx-auto max-w-480 flex-col lg:flex-row lg:items-center"
+            {...sectionInViewAnimation}
+        >
             {/* Книга уходит за левый край; текст стоит рядом и на неё не заезжает */}
             <div className="min-w-0 overflow-hidden lg:basis-[60%]">
-                <Image
-                    src="/images/katyusha-book.webp"
-                    alt="Раскрытая чёрная книга с надписью katyusha"
-                    priority
-                    width={2453}
-                    height={1653}
-                    sizes="(min-width: 1024px) 75vw, 120vw"
-                    className="w-[120%] max-w-none -translate-x-[15%]"
-                />
+                <Tilt max={5}>
+                    <Image
+                        src="/images/katyusha-book.webp"
+                        alt="Раскрытая чёрная книга с надписью katyusha"
+                        priority
+                        width={2453}
+                        height={1653}
+                        sizes="(min-width: 1024px) 75vw, 120vw"
+                        className="w-[120%] max-w-none -translate-x-[15%]"
+                    />
+                </Tilt>
             </div>
             <div className="flex min-w-0 flex-col gap-6 px-3 sm:gap-10 sm:px-12.5 lg:basis-[40%] lg:pl-0">
-                <MotionExtraLargeHead
-                    tag="h2"
-                    textSize={undefined}
-                    className="text-balance text-[clamp(32px,3.9vw,75px)]"
+                <m.h2
+                    className="text-[clamp(32px,3.6vw,75px)] font-normal leading-tight -tracking-[4%]"
                     {...textInViewAnimation}
                 >
                     НАЧНЕМ РАБОТУ НАД ВАШИМ ПРОЕКТОМ
-                </MotionExtraLargeHead>
+                </m.h2>
                 <Link
                     href="/order"
                     target="_blank"
@@ -46,6 +51,6 @@ export const OrderSection = () => {
                     </span>
                 </Link>
             </div>
-        </SectionWithoutContainer>
+        </MotionSectionWithoutContainer>
     );
 };
