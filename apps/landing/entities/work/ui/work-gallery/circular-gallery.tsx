@@ -831,7 +831,7 @@ export const CircularGallery = forwardRef<
         items,
         bend = 0,
         textColor = "#000000",
-        borderRadius = 0.02,
+        borderRadius = 0,
         font = "500 26px 'Manrope', system-ui, sans-serif",
         scrollSpeed = 2,
         scrollEase = 0.05,
