@@ -23,7 +23,7 @@ export const StudioClock = () => {
     const [hours, minutes] = time.split(":");
 
     return (
-        <time className="block text-[clamp(104px,24vw,400px)] leading-[0.8] tabular-nums -tracking-[4%] text-primary">
+        <time className="block select-none text-[clamp(104px,24vw,400px)] leading-[0.8] tabular-nums -tracking-[4%] text-primary">
             {hours}
             <span className="motion-safe:animate-pulse">:</span>
             {minutes}
