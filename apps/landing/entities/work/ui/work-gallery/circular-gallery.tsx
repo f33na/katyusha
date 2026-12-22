@@ -1,6 +1,5 @@
 "use client";
 
-/* eslint-disable @typescript-eslint/no-explicit-any */
 // Низкоуровневый WebGL-рендерер бесконечной карусели на ogl.
 // Адаптировано под бренд: плоская лента, чёрный текст на off-white,
 // тап по работе отдаётся наружу через onSelect (а не только драг/скролл).
@@ -30,11 +29,11 @@ export type CircularGalleryHandle = {
     setEnabled: (enabled: boolean) => void;
 };
 
-function debounce<T extends (...args: any[]) => void>(func: T, wait: number) {
-    let timeout: number;
-    return function (this: any, ...args: Parameters<T>) {
+function debounce(func: () => void, wait: number): () => void {
+    let timeout = 0;
+    return () => {
         window.clearTimeout(timeout);
-        timeout = window.setTimeout(() => func.apply(this, args), wait);
+        timeout = window.setTimeout(func, wait);
     };
 }
 
@@ -177,6 +176,31 @@ interface MediaProps {
     textColor: string;
     borderRadius: number;
     font: string;
+    cover: Cover;
+}
+
+/** One texture per image: the doubled ribbon shows every work twice. */
+type Cover = { texture: Texture; size: Promise<[number, number]> };
+
+function loadCover(gl: GL, url: string): Cover {
+    const texture = new Texture(gl, { generateMipmaps: true });
+    const size = new Promise<[number, number]>((resolve) => {
+        const img = new Image();
+        img.crossOrigin = "anonymous";
+        img.src = url;
+        // Decode off the main thread, then upload at once: a texture first met
+        // in the render loop would stall the frame the ribbon scrolls into view.
+        void img
+            .decode()
+            .catch(() => undefined)
+            .then(() => {
+                if (!img.naturalWidth) return;
+                texture.image = img;
+                texture.update();
+                resolve([img.naturalWidth, img.naturalHeight]);
+            });
+    });
+    return { texture, size };
 }
 
 class Media {
@@ -194,6 +218,7 @@ class Media {
     textColor: string;
     borderRadius: number;
     font: string;
+    cover: Cover;
     program!: Program;
     plane!: Mesh;
     title!: Title;
@@ -222,7 +247,9 @@ class Media {
         textColor,
         borderRadius,
         font,
+        cover,
     }: MediaProps) {
+        this.cover = cover;
         this.geometry = geometry;
         this.gl = gl;
         this.image = image;
@@ -243,7 +270,7 @@ class Media {
     }
 
     createShader() {
-        const texture = new Texture(this.gl, { generateMipmaps: true });
+        const { texture, size } = this.cover;
         this.program = new Program(this.gl, {
             depthTest: false,
             depthWrite: false,
@@ -309,16 +336,9 @@ class Media {
             },
             transparent: true,
         });
-        const img = new Image();
-        img.crossOrigin = "anonymous";
-        img.src = this.image;
-        img.onload = () => {
-            texture.image = img;
-            this.program.uniforms.uImageSizes.value = [
-                img.naturalWidth,
-                img.naturalHeight,
-            ];
-        };
+        void size.then((value) => {
+            this.program.uniforms.uImageSizes.value = value;
+        });
     }
 
     createMesh() {
@@ -432,7 +452,7 @@ class App {
         last: number;
         position?: number;
     };
-    onCheckDebounce: (...args: any[]) => void;
+    onCheckDebounce: () => void;
     onSelect?: (index: number) => void;
     enabled = true;
     originalLength = 0;
@@ -445,6 +465,11 @@ class App {
     screen!: ScreenSize;
     viewport!: Viewport;
     raf = 0;
+    /** The ribbon is on screen (or near it) and the tab is visible. */
+    inView = false;
+    observer!: IntersectionObserver;
+    boundUpdate = this.update.bind(this);
+    boundOnVisibility = this.syncLoop.bind(this);
 
     boundOnResize!: () => void;
     boundOnWheel!: (e: Event) => void;
@@ -486,15 +511,44 @@ class App {
         this.onResize();
         this.createGeometry();
         this.createMedias(items, bend, textColor, borderRadius, font);
-        this.update();
+        // One frame at once, so the ribbon is not empty before the observer answers.
+        this.renderFrame();
         this.addEventListeners();
+        this.observeView();
+    }
+
+    /** The loop runs only while the ribbon can be seen: off screen it costs nothing. */
+    observeView() {
+        this.observer = new IntersectionObserver(
+            ([entry]) => {
+                this.inView = entry.isIntersecting;
+                this.syncLoop();
+            },
+            // A margin starts the loop a little early, so textures upload before the ribbon shows.
+            { rootMargin: "25% 0px" }
+        );
+        this.observer.observe(this.container);
+        document.addEventListener("visibilitychange", this.boundOnVisibility);
+    }
+
+    syncLoop() {
+        const run = this.inView && document.visibilityState === "visible";
+        if (run && !this.raf) {
+            this.raf = window.requestAnimationFrame(this.boundUpdate);
+        } else if (!run && this.raf) {
+            window.cancelAnimationFrame(this.raf);
+            this.raf = 0;
+        }
     }
 
     createRenderer() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
         this.renderer = new Renderer({
             alpha: true,
-            antialias: true,
-            dpr: Math.min(window.devicePixelRatio || 1, 2),
+            // At 2x the pixels are already small and the card edge is smoothed
+            // by the shader mask, so multisampling only costs GPU time.
+            antialias: dpr < 2,
+            dpr,
         });
         this.gl = this.renderer.gl;
         this.gl.clearColor(0, 0, 0, 0);
@@ -528,6 +582,15 @@ class App {
         this.originalLength = items.length;
         // Дублируем ленту, чтобы скролл выглядел бесконечным.
         const doubled = items.concat(items);
+        const covers = new Map<string, Cover>();
+        const coverFor = (url: string) => {
+            let cover = covers.get(url);
+            if (!cover) {
+                cover = loadCover(this.gl, url);
+                covers.set(url, cover);
+            }
+            return cover;
+        };
         this.medias = doubled.map(
             (data, index) =>
                 new Media({
@@ -544,6 +607,7 @@ class App {
                     textColor,
                     borderRadius,
                     font,
+                    cover: coverFor(data.image),
                 })
         );
     }
@@ -667,6 +731,11 @@ class App {
     }
 
     update() {
+        this.renderFrame();
+        this.raf = window.requestAnimationFrame(this.boundUpdate);
+    }
+
+    renderFrame() {
         this.scroll.current = lerp(
             this.scroll.current,
             this.scroll.target,
@@ -682,7 +751,6 @@ class App {
         }
         this.renderer.render({ scene: this.scene, camera: this.camera });
         this.scroll.last = this.scroll.current;
-        this.raf = window.requestAnimationFrame(this.update.bind(this));
     }
 
     addEventListeners() {
@@ -716,6 +784,9 @@ class App {
 
     destroy() {
         window.cancelAnimationFrame(this.raf);
+        this.raf = 0;
+        this.observer.disconnect();
+        document.removeEventListener("visibilitychange", this.boundOnVisibility);
         this.container.removeEventListener("mousemove", this.boundOnHover);
         this.container.removeEventListener("mouseleave", this.boundOnLeave);
         window.removeEventListener("resize", this.boundOnResize);
@@ -726,6 +797,8 @@ class App {
         this.container.removeEventListener("touchstart", this.boundOnTouchDown);
         window.removeEventListener("touchmove", this.boundOnTouchMove);
         window.removeEventListener("touchend", this.boundOnTouchUp);
+        // Browsers keep only a few WebGL contexts; give this one back at once.
+        this.gl.getExtension("WEBGL_lose_context")?.loseContext();
         if (
             this.renderer &&
             this.renderer.gl &&
@@ -758,7 +831,7 @@ export const CircularGallery = forwardRef<
         items,
         bend = 0,
         textColor = "#000000",
-        borderRadius = 0.02,
+        borderRadius = 0,
         font = "500 26px 'Manrope', system-ui, sans-serif",
         scrollSpeed = 2,
         scrollEase = 0.05,

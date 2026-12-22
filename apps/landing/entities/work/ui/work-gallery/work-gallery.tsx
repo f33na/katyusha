@@ -23,12 +23,11 @@ const shortLabel = (work: Work): string =>
 
 const supportsWebGL = (): boolean => {
     try {
-        const canvas = document.createElement("canvas");
-        return Boolean(
-            window.WebGLRenderingContext &&
-                (canvas.getContext("webgl") ||
-                    canvas.getContext("experimental-webgl"))
-        );
+        const gl = document.createElement("canvas").getContext("webgl");
+        // The probe context counts against the browser's small context limit
+        // until it is collected, so give it back at once.
+        gl?.getExtension("WEBGL_lose_context")?.loseContext();
+        return Boolean(gl);
     } catch {
         return false;
     }

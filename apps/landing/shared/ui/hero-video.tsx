@@ -42,7 +42,6 @@ export const HeroVideo = ({ sources, poster, className }: HeroVideoProps) => {
 
     const videoRef = useRef<HTMLVideoElement>(null);
     const canvasRef = useRef<HTMLCanvasElement>(null);
-    const rafRef = useRef<number>(0);
 
     useEffect(() => {
         const video = videoRef.current;
@@ -56,10 +55,11 @@ export const HeroVideo = ({ sources, poster, className }: HeroVideoProps) => {
         image.decoding = "async";
         image.src = poster;
 
-        const updateSize = () => {
-            canvas.width = canvas.offsetWidth;
-            canvas.height = canvas.offsetHeight;
-        };
+        let visible = true;
+        let frameHandle = 0;
+        let rafHandle = 0;
+        // The canvas copies the video only when a new frame comes, not every display frame.
+        const frameCallbacks = "requestVideoFrameCallback" in video;
 
         const draw = () => {
             if (video.readyState >= 2) {
@@ -67,19 +67,77 @@ export const HeroVideo = ({ sources, poster, className }: HeroVideoProps) => {
             } else if (image.complete && image.naturalWidth) {
                 drawCover(ctx, image, image.naturalWidth, image.naturalHeight);
             }
-            rafRef.current = requestAnimationFrame(draw);
         };
 
+        const onVideoFrame = () => {
+            draw();
+            if (visible) frameHandle = video.requestVideoFrameCallback(onVideoFrame);
+        };
+
+        let lastTime = -1;
+        const onAnimationFrame = () => {
+            if (video.currentTime !== lastTime) {
+                lastTime = video.currentTime;
+                draw();
+            }
+            if (visible) rafHandle = requestAnimationFrame(onAnimationFrame);
+        };
+
+        const stopLoop = () => {
+            if (frameCallbacks) video.cancelVideoFrameCallback(frameHandle);
+            cancelAnimationFrame(rafHandle);
+        };
+
+        const startLoop = () => {
+            stopLoop();
+            if (frameCallbacks) frameHandle = video.requestVideoFrameCallback(onVideoFrame);
+            else rafHandle = requestAnimationFrame(onAnimationFrame);
+        };
+
+        // The video element is hidden and only feeds the canvas. Chrome does not
+        // autoplay a video it cannot see, so start it from code.
+        const play = () => {
+            if (visible) video.play().catch(() => undefined);
+        };
+
+        const updateSize = () => {
+            canvas.width = canvas.offsetWidth;
+            canvas.height = canvas.offsetHeight;
+            // A new size clears the canvas; a paused video sends no frame to redraw it.
+            draw();
+        };
+
+        // Off screen the video pauses: no decoding and no drawing that nobody sees.
+        const io = new IntersectionObserver(([entry]) => {
+            visible = entry.isIntersecting;
+            if (visible) {
+                play();
+                startLoop();
+            } else {
+                stopLoop();
+                video.pause();
+            }
+        });
+
+        image.addEventListener("load", draw);
+        video.addEventListener("canplay", play);
+        video.addEventListener("loadeddata", draw);
+
         updateSize();
+        play();
+        startLoop();
 
         const ro = new ResizeObserver(updateSize);
         ro.observe(canvas);
-
-        rafRef.current = requestAnimationFrame(draw);
+        io.observe(canvas);
 
         return () => {
-            cancelAnimationFrame(rafRef.current);
+            stopLoop();
+            image.removeEventListener("load", draw);
+            video.removeEventListener("canplay", play);
+            video.removeEventListener("loadeddata", draw);
             ro.disconnect();
+            io.disconnect();
         };
     }, [poster]);
 
