@@ -9,7 +9,7 @@ export const RelatedWorks = ({ works }: { works: Work[] }) => {
             <SmallHead tag="h2" className="text-hint">
                 ДРУГИЕ РАБОТЫ
             </SmallHead>
-            <ul className="grid grid-cols-2 lg:grid-cols-4 gap-1 gap-y-2.5 sm:gap-y-5">
+            <ul className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-1 gap-y-2.5 sm:gap-y-5">
                 {works.map((work) => (
                     <li key={work.slug}>
                         <WorkCard work={work} />
