@@ -30,11 +30,13 @@ export const DirectionServicesPage = async ({
                         >
                             ← направления
                         </Link>
-                        <SmallHead className="text-hint">{totalSubs} услуг</SmallHead>
+                        <SmallHead tag="p" className="text-hint">{totalSubs} услуг</SmallHead>
                     </div>
                     <ExtraLargeHead tag="h1">{direction.title}</ExtraLargeHead>
                     <Text className="text-hint max-w-xl">{direction.description}</Text>
                 </div>
+                {/* The list uses h3 for each service; this keeps the outline h1 → h2 → h3. */}
+                <h2 className="sr-only">Услуги и цены</h2>
                 <ServicesList services={services} />
                 <div className="pt-10 sm:pt-20 flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
                     <LargeHead tag="p">

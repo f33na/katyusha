@@ -23,6 +23,8 @@ export const DirectionsPage = async () => {
                         разработка. Каждое — полный цикл от идеи до результата.
                     </Text>
                 </div>
+                {/* The cards use h3; this keeps the outline h1 → h2 → h3. */}
+                <h2 className="sr-only">Направления студии</h2>
                 <ul className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-5">
                     {bundles.map(({ direction, services }) => {
                         const subCount = services.flatMap((s) => s.subs).length;
