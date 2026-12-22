@@ -9,7 +9,7 @@ type ServiceCostProps = WithStyling<{ amount: number }>;
 
 export const ServiceCost = ({ amount, className, style }: ServiceCostProps) => {
     const ref = useRef(null);
-    const isInView = useInView(ref, { once: false });
+    const isInView = useInView(ref, { once: true });
     return (
         <NumberFlow
             className={className}
