@@ -6,12 +6,19 @@ import {
     SectionWithoutContainer,
     textOnceStaticAnimation,
 } from "@/shared/ui";
-import { HeroVideo } from "@/shared/ui/hero-video";
+import { HeroVideo, type HeroVideoSource } from "@/shared/ui/hero-video";
+
+// Browsers take the first source that matches. Phones get a 720p file; desktops get AV1, then H.264.
+const HERO_SOURCES: HeroVideoSource[] = [
+    { src: "/video/hero-720.mp4", type: "video/mp4", media: "(max-width: 768px)" },
+    { src: "/video/hero-1080-av1.mp4", type: 'video/mp4; codecs="av01.0.08M.08"' },
+    { src: "/video/hero-1080.mp4", type: "video/mp4" },
+];
 
 export const HeroSection = () => {
     return (
         <SectionWithoutContainer asScreen id="hero" className="relative">
-            <HeroVideo src="/video/main.mp4" className="absolute" />
+            <HeroVideo sources={HERO_SOURCES} poster="/video/hero-poster.jpg" className="absolute" />
             <SectionContainer className="justify-end">
                 <MotionLargeHead
                     className="blend-text flex pb-3"
