@@ -1,8 +1,11 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useEffectEvent, useRef, useState } from "react";
 import {
-    useAnimationFrame,
+    cancelFrame,
+    frame,
+    type FrameData,
+    useInView,
     useReducedMotion,
     useScroll,
     useVelocity,
@@ -43,10 +46,11 @@ export const useWheel = (size: number) => {
     const dragged = useRef(false);
     const { scrollY } = useScroll();
     const scrollVelocity = useVelocity(scrollY);
+    // Скрытое на телефоне (display:none) колесо тоже «вне экрана».
+    // Запас, чтобы строки были нарисованы до появления.
+    const inView = useInView(rootRef, { margin: "200px 0px" });
 
-    useAnimationFrame((_, delta) => {
-        // На телефоне колесо скрыто (display:none) — не считаем кадры впустую.
-        if (!rootRef.current || rootRef.current.offsetParent === null) return;
+    const tick = useEffectEvent(({ delta }: FrameData) => {
         const dt = Math.min(delta, 32) / 1000;
 
         const free = !drag.current && !reduce;
@@ -85,9 +89,9 @@ export const useWheel = (size: number) => {
         }
 
         const moving = target.current !== null || drag.current !== null;
-        const frame = `${pos.current}:${size}:${moving}`;
-        if (frame === painted.current) return;
-        painted.current = frame;
+        const key = `${pos.current}:${size}:${moving}`;
+        if (key === painted.current) return;
+        painted.current = key;
 
         for (let i = 0; i < size; i++) {
             const el = itemRefs.current[i];
@@ -105,6 +109,14 @@ export const useWheel = (size: number) => {
         }
         setCenter(mod(Math.round(pos.current), size));
     });
+
+    // Вне экрана кадровый цикл снят совсем, а не выходит рано.
+    useEffect(() => {
+        if (!inView) return;
+        const loop = (data: FrameData) => tick(data);
+        frame.update(loop, true);
+        return () => cancelFrame(loop);
+    }, [inView]);
 
     return {
         center: mod(center, size || 1),
