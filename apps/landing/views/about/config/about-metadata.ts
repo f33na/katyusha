@@ -1,24 +1,12 @@
-import { Metadata } from "next";
+import type { Metadata } from "next";
+import { buildPageMetadata } from "@/shared/lib/seo";
 
-export const aboutMetadata: Metadata = {
-    title: "О студии",
+export const aboutMetadata: Metadata = buildPageMetadata({
+    path: "/about",
+    title: "О студии: дизайн и разработка из Магнитогорска",
     description:
-        "Katyusha — студия дизайна на стыке смысла и визуального языка. " +
-        "Основаны в Магнитогорске, работаем worldwide. " +
-        "Принципы: смысл, система, время, контекст.",
-    alternates: {
-        canonical: "/about",
-    },
-    openGraph: {
-        title: "О студии | Katyusha",
-        description:
-            "Katyusha — студия дизайна на стыке смысла и визуального языка. " +
-            "Создаём бренды, которые выдерживают время.",
-        url: "/about",
-    },
-    twitter: {
-        title: "О студии | Katyusha",
-        description:
-            "Katyusha — студия дизайна на стыке смысла и визуального языка.",
-    },
-};
+        "Katyusha — студия дизайна и разработки из Магнитогорска. Принципы работы: смысл, система, время и контекст. Делаем бренды и сайты, которые не стареют.",
+    socialTitle: "О студии",
+    socialDescription:
+        "Студия дизайна на стыке смысла и визуального языка. Создаём бренды, которые выдерживают время.",
+});
