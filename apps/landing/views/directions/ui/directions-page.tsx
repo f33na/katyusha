@@ -1,6 +1,7 @@
 import { getDirectionMap } from "@/features/services";
 import { DirectionCard } from "@/entities/direction";
 import { Page } from "@/widgets/page";
+import { DirectionsSchema } from "../lib/schema";
 import {
     ExtraLargeHead,
     Section,
@@ -13,6 +14,7 @@ export const DirectionsPage = async () => {
 
     return (
         <Page className="gap-15 sm:gap-40 pb-20">
+            <DirectionsSchema />
             <Section containerClassName="pt-32 sm:pt-40 gap-7.5 sm:gap-20">
                 <div className="flex flex-col gap-4 sm:gap-7.5">
                     <ExtraLargeHead tag="h1">НАПРАВЛЕНИЯ</ExtraLargeHead>

@@ -13,6 +13,22 @@ import * as m from "motion/react-client";
 import { DirectionCard } from "@/entities/direction";
 import { getDirectionMap } from "@/features/services";
 import { getAboutContent } from "../api/content";
+import { JsonLd, ORGANIZATION_ID, WEBSITE_ID, breadcrumbList } from "@/shared/lib/seo";
+import { absoluteUrl } from "@/shared/config";
+
+const aboutSchema = {
+    "@context": "https://schema.org",
+    "@graph": [
+        {
+            "@type": "AboutPage",
+            url: absoluteUrl("/about"),
+            name: "О студии Katyusha",
+            isPartOf: { "@id": WEBSITE_ID },
+            about: { "@id": ORGANIZATION_ID },
+        },
+        breadcrumbList([{ name: "О студии", path: "/about" }]),
+    ],
+};
 
 const once = { once: true };
 
@@ -27,6 +43,7 @@ export const AboutPage = async () => {
 
     return (
         <Page className="gap-15 sm:gap-40 pb-7.5 sm:pb-20">
+            <JsonLd data={aboutSchema} />
             <Section
                 asScreen
                 containerClassName="justify-center gap-5 sm:gap-12.5"

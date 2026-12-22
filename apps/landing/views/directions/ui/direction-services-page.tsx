@@ -4,6 +4,7 @@ import { getDirectionBundle, ServicesList } from "@/features/services";
 import { Page } from "@/widgets/page";
 import { ExtraLargeHead, LargeHead, Section, SmallHead, Text } from "@/shared/ui";
 import Link from "next/link";
+import { DirectionServicesSchema } from "../lib/schema";
 
 type DirectionServicesPageProps = {
     slug: DirectionSlug;
@@ -19,6 +20,7 @@ export const DirectionServicesPage = async ({
 
     return (
         <Page className="pb-20">
+            <DirectionServicesSchema direction={direction} services={services} />
             <Section containerClassName="pt-32 sm:pt-40 gap-7.5 sm:gap-20">
                 <div className="flex flex-col gap-4 sm:gap-7.5">
                     <div className="flex items-start justify-between">
