@@ -156,7 +156,7 @@ export const DialogOrderForm = () => {
 
     return (
         <form
-            className="w-full max-w-xl flex flex-col gap-10"
+            className="order-form w-full max-w-xl flex flex-col gap-10"
             onSubmit={handleSubmit(onSubmit)}
         >
             {/* Step counter */}

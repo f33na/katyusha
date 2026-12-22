@@ -119,3 +119,18 @@
         translate: 0 16px;
     }
 }
+
+/* Телефон боком: под клавиатурой остаётся меньше половины экрана, поле держим выше. */
+@media (height < 31.25rem) and (pointer: coarse) {
+    .order-form {
+        gap: 1rem;
+    }
+
+    .order-form p {
+        font-size: 1.5rem;
+    }
+
+    .order-form input::placeholder {
+        color: rgb(247 247 245 / 0.45);
+    }
+}
