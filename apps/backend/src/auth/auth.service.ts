@@ -1,4 +1,8 @@
-import { Injectable, UnauthorizedException } from '@nestjs/common';
+import {
+  ForbiddenException,
+  Injectable,
+  UnauthorizedException,
+} from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import type { AuthResponse, JwtPayload } from '@katyusha/model';
 import { UsersService } from '../users/users.service';
@@ -15,12 +19,14 @@ export class AuthService {
   ) {}
 
   async register(dto: RegisterDto): Promise<AuthResponse> {
-    // Первый зарегистрированный пользователь становится admin.
-    const isFirst = (await this.users.count()) === 0;
-    const user = await this.users.create({
-      ...dto,
-      role: isFirst ? 'admin' : (dto.role ?? 'viewer'),
-    });
+    // Sign-up is open only while there are no users: the first one becomes admin.
+    // After that, an admin adds users through POST /users.
+    const user = await this.users.createFirstAdmin(dto);
+    if (!user) {
+      throw new ForbiddenException(
+        'Регистрация закрыта: новых пользователей добавляет администратор',
+      );
+    }
     return this.buildResponse(user);
   }
 
