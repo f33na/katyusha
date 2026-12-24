@@ -11,7 +11,7 @@ type ServicesCounterProps = WithStyling<{ services: Service[] }>;
 export const ServicesCounter = ({ services, className, style }: ServicesCounterProps) => {
     const subServicesCount = services.flatMap(({ subs }) => subs).length;
     const ref = useRef(null);
-    const isInView = useInView(ref, { once: false });
+    const isInView = useInView(ref, { once: true });
     return (
         <NumberFlow
             className={className}

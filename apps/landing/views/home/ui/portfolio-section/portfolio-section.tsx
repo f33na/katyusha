@@ -1,15 +1,14 @@
 import Link from "next/link";
 import * as m from "motion/react-client";
 import {
-    MotionExtraLargeHead,
     SectionContainer,
     SmallHead,
     Text,
-    sectionInViewAnimation,
-    textInViewAnimation,
+    reveal,
 } from "@/shared/ui";
 import { findWork, getPortfolioGroups } from "@/features/portfolio";
 import { WorkGallery } from "@/entities/work";
+import { SectionHeading } from "../section-heading";
 import { FeaturedWork } from "./featured-work";
 import { GalleryHint } from "./gallery-hint";
 
@@ -34,20 +33,21 @@ export const PortfolioSection = async () => {
         <m.section
             id="portfolio"
             className="flex flex-col w-full gap-7.5 sm:gap-15"
-            {...sectionInViewAnimation}
+            {...reveal}
         >
             <SectionContainer>
-                <div className="flex items-end justify-between gap-4">
-                    <MotionExtraLargeHead {...textInViewAnimation} tag="h2">
-                        PORTFOLIO
-                    </MotionExtraLargeHead>
-                    <Link
-                        href="/portfolio"
-                        className="text-hint hover:underline shrink-0 text-mb-common sm:text-common pb-1 sm:pb-3"
-                    >
-                        смотреть всё →
-                    </Link>
-                </div>
+                <SectionHeading
+                    meta={
+                        <Link
+                            href="/portfolio"
+                            className="text-mb-common text-hint hover:underline sm:text-common"
+                        >
+                            смотреть всё →
+                        </Link>
+                    }
+                >
+                    PORTFOLIO
+                </SectionHeading>
             </SectionContainer>
 
             {/* Главная работа: баннер во всю ширину */}
@@ -61,7 +61,7 @@ export const PortfolioSection = async () => {
                     <m.div
                         key={category.slug}
                         className="flex flex-col gap-4 sm:gap-7.5"
-                        {...sectionInViewAnimation}
+                        {...reveal}
                     >
                         <header className="flex items-end gap-4">
                             <div className="flex-2 gap-4 flex items-end justify-between">
